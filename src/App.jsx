@@ -1010,19 +1010,18 @@ const RealisticVinylPlayer = ({ isPlaying, onToggle }) => {
 };
 
 // ============================================================================
-// SİNEMATİK & MİLYON DOLARLIK LÜKS GİRİŞ SAHNESİ (NOCTURNE OBSERVATORY • 2027)
-// - GPU hızlandırmalı hafif 60 FPS ışık partikülü & derinlik paralaksı (kasmaz!)
-// - Altın oranlı kademeli ağır çekim koreografi (3.8 saniyelik zarif açılış)
-// - "2027" yeni yıl dileği & "SİSTEME GEÇ" etkileşimli manyetik cam buton
+// SİNEMATİK & SAKİN GİRİŞ SAHNESİ (LOŞ GECE • 2027)
+// - Minimal, loş ve dingin tipografi (ikon / konfeti yok)
+// - GPU hızlandırmalı çok hafif yavaş süzülen toz partikülleri
 // ============================================================================
 const IntroSplash = ({ onEnter }) => {
   const [sceneKey, setSceneKey] = useState(0);
-  const [phase, setPhase] = useState(0); // 0: Boot/Horizon, 1: Emblem & 2027, 2: Wishes & CTA
+  const [phase, setPhase] = useState(0); // 0: Horizon, 1: 2027, 2: Wishes & CTA
   const [isLeaving, setIsLeaving] = useState(false);
   const canvasRef = useRef(null);
   const stageRef = useRef(null);
 
-  // Hafif, sıfır-gecikmeli GPU Canvas: Yavaş süzülen altın/amber ışık tozları ve ufuk halesi
+  // Hafif, sakin GPU Canvas: Loş ortamda çok yavaş süzülen ince toz partikülleri
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -1044,16 +1043,16 @@ const IntroSplash = ({ onEnter }) => {
     resize();
     window.addEventListener("resize", resize);
 
-    const particleCount = width < 640 ? 34 : 58;
+    const particleCount = width < 640 ? 24 : 38;
     const motes = Array.from({ length: particleCount }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: 0.7 + Math.random() * 1.9,
-      vx: (Math.random() - 0.5) * 0.16,
-      vy: -0.12 - Math.random() * 0.24,
+      r: 0.5 + Math.random() * 1.15,
+      vx: (Math.random() - 0.5) * 0.08,
+      vy: -0.05 - Math.random() * 0.11,
       twinkle: Math.random() * Math.PI * 2,
-      twinkleSpeed: 0.012 + Math.random() * 0.018,
-      isGold: i % 3 !== 0,
+      twinkleSpeed: 0.006 + Math.random() * 0.01,
+      isWarm: i % 3 === 0,
     }));
 
     const render = () => {
@@ -1073,12 +1072,12 @@ const IntroSplash = ({ onEnter }) => {
         if (p.x < -10) p.x = width + 10;
         if (p.x > width + 10) p.x = -10;
 
-        const alpha = 0.18 + ((Math.sin(p.twinkle) + 1) * 0.5) * 0.58;
+        const alpha = 0.07 + ((Math.sin(p.twinkle) + 1) * 0.5) * 0.24;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.isGold
-          ? `rgba(253, 224, 141, ${alpha})`
-          : `rgba(226, 232, 240, ${alpha * 0.85})`;
+        ctx.fillStyle = p.isWarm
+          ? `rgba(222, 212, 194, ${alpha})`
+          : `rgba(186, 196, 210, ${alpha * 0.85})`;
         ctx.fill();
       }
     };
@@ -1090,25 +1089,11 @@ const IntroSplash = ({ onEnter }) => {
     };
   }, [sceneKey]);
 
-  // Sinematik Ağır Çekim Koreografi Zamanlaması
+  // Sakin ve dengeli açılış zamanlaması (konfeti yok)
   useEffect(() => {
     setPhase(0);
-    const t1 = setTimeout(() => setPhase(1), 850);
-    const t2 = setTimeout(() => {
-      setPhase(2);
-      try {
-        confetti({
-          particleCount: 42,
-          spread: 68,
-          startVelocity: 22,
-          gravity: 0.55,
-          ticks: 190,
-          scalar: 0.85,
-          origin: { x: 0.5, y: 0.48 },
-          colors: ["#fde68a", "#f59e0b", "#ffffff", "#e0f2fe"],
-        });
-      } catch {}
-    }, 2350);
+    const t1 = setTimeout(() => setPhase(1), 650);
+    const t2 = setTimeout(() => setPhase(2), 1750);
 
     return () => {
       clearTimeout(t1);
@@ -1116,19 +1101,19 @@ const IntroSplash = ({ onEnter }) => {
     };
   }, [sceneKey]);
 
-  // GSAP ile pürüzsüz harf & ışık girişi
+  // GSAP ile yumuşak üst şerit girişi
   useEffect(() => {
     if (!stageRef.current) return;
     const ctx = gsap.context(() => {
       gsap.fromTo(
         ".cinema-stagger",
-        { y: 24, opacity: 0 },
+        { y: 16, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 1.05,
-          stagger: 0.16,
-          ease: "power3.out",
+          duration: 1.1,
+          stagger: 0.14,
+          ease: "power2.out",
           clearProps: "transform",
         }
       );
@@ -1139,76 +1124,67 @@ const IntroSplash = ({ onEnter }) => {
   const handleProceed = () => {
     if (isLeaving) return;
     setIsLeaving(true);
-    try {
-      confetti({
-        particleCount: 55,
-        spread: 85,
-        startVelocity: 28,
-        gravity: 0.7,
-        ticks: 160,
-        scalar: 0.9,
-        origin: { x: 0.5, y: 0.58 },
-        colors: ["#fde68a", "#ffffff", "#38bdf8"],
-      });
-    } catch {}
     setTimeout(() => {
       onEnter();
-    }, 420);
+    }, 380);
   };
 
   return (
     <motion.div
       ref={stageRef}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-between overflow-hidden bg-[#04060a] px-5 py-6 text-white select-none sm:px-10 sm:py-8"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-between overflow-hidden bg-[#050608] px-5 py-6 text-white select-none sm:px-10 sm:py-8"
       initial={{ opacity: 1 }}
       animate={{
         opacity: isLeaving ? 0 : 1,
-        scale: isLeaving ? 1.03 : 1,
+        scale: isLeaving ? 1.015 : 1,
       }}
-      exit={{ opacity: 0, scale: 1.03 }}
+      exit={{ opacity: 0, scale: 1.015 }}
       transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
     >
-      {/* 1. Katman: Kendi dağ duvar kağıdının çok yavaş nefes alan sinematik silueti */}
+      {/* 1. Katman: Duvar kağıdının loş ve dingin silueti */}
       <motion.div
         aria-hidden="true"
-        initial={{ scale: 1.12, opacity: 0 }}
-        animate={{ scale: 1.03, opacity: 0.24 }}
-        transition={{ duration: 3.4, ease: [0.16, 1, 0.3, 1] }}
+        initial={{ scale: 1.08, opacity: 0 }}
+        animate={{ scale: 1.02, opacity: 0.14 }}
+        transition={{ duration: 3.2, ease: [0.16, 1, 0.3, 1] }}
         className="pointer-events-none absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: "url('/bg.jpg')", filter: "blur(10px) saturate(1.1)" }}
+        style={{
+          backgroundImage: "url('/bg.jpg')",
+          filter: "blur(14px) saturate(0.45) brightness(0.62)",
+        }}
       />
 
-      {/* 2. Katman: Derin Gece & Altın Ufuk Işık Halesi */}
+      {/* 2. Katman: Loş gece ambiyansı ve derin vinyet */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(circle at 50% 42%, rgba(245, 196, 105, 0.16) 0%, rgba(56, 189, 248, 0.06) 34%, rgba(4, 6, 10, 0.92) 78%)",
+            "radial-gradient(ellipse 68% 52% at 50% 42%, rgba(206, 194, 170, 0.085) 0%, rgba(100, 116, 139, 0.045) 42%, rgba(5, 6, 8, 0.96) 80%)",
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#030508]/85 via-transparent to-[#030508]/95"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#040507]/90 via-transparent to-[#040507]/95"
       />
 
-      {/* 3. Katman: 60 FPS GPU Altın Işık Partikülleri */}
+      {/* 3. Katman: Sakin toz partikülleri */}
       <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 z-[1]" />
 
-      {/* 4. Katman: İnce Mimari Köşe Çizgileri (Apple / A24 / Cartier estetiği) */}
-      <div className="pointer-events-none absolute inset-4 z-[2] hidden rounded-[2rem] border border-white/[0.07] sm:block" />
+      {/* 4. Katman: Çok ince mimari kenar çerçevesi */}
+      <div className="pointer-events-none absolute inset-4 z-[2] hidden rounded-[2rem] border border-white/[0.045] sm:block" />
 
-      {/* Üst Zarif Durum Şeridi */}
+      {/* Üst Sade Şerit */}
       <div className="cinema-stagger relative z-10 flex w-full max-w-5xl items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full border border-amber-200/35 bg-amber-200/10 text-[11px] font-bold tracking-wider text-amber-200">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/[0.03] text-[10px] font-semibold tracking-[0.14em] text-white/75">
             FK
           </span>
           <div className="flex flex-col">
-            <span className="text-[11px] font-semibold tracking-[0.28em] text-white/85 uppercase">
+            <span className="text-[11px] font-medium tracking-[0.28em] text-white/70 uppercase">
               Faruk OS • Edition 2027
             </span>
-            <span className="text-[10px] tracking-[0.16em] text-white/40">
+            <span className="text-[10px] tracking-[0.16em] text-white/30">
               İZMİR • KİŞİSEL DİJİTAL ÇALIŞMA MASASI
             </span>
           </div>
@@ -1219,7 +1195,7 @@ const IntroSplash = ({ onEnter }) => {
             <button
               type="button"
               onClick={() => setSceneKey((k) => k + 1)}
-              className="rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-[11px] font-medium text-white/70 transition hover:border-white/35 hover:bg-white/10 hover:text-white cursor-pointer"
+              className="rounded-full border border-white/12 bg-white/[0.025] px-3.5 py-1.5 text-[11px] font-medium text-white/55 transition hover:border-white/25 hover:bg-white/[0.06] hover:text-white/90 cursor-pointer"
             >
               ↻ Tekrar İzle
             </button>
@@ -1227,93 +1203,77 @@ const IntroSplash = ({ onEnter }) => {
           <button
             type="button"
             onClick={handleProceed}
-            className="rounded-full border border-white/20 bg-white/[0.06] px-4 py-1.5 text-[11px] font-medium tracking-wider text-white/85 transition hover:border-amber-200/50 hover:bg-white/10 hover:text-amber-100 cursor-pointer"
+            className="rounded-full border border-white/15 bg-white/[0.035] px-4 py-1.5 text-[11px] font-medium tracking-wider text-white/70 transition hover:border-white/30 hover:bg-white/[0.08] hover:text-white cursor-pointer"
           >
             Atla →
           </button>
         </div>
       </div>
 
-      {/* Merkez Sinematik Sahne */}
+      {/* Merkez Minimal Sahne */}
       <div
         key={sceneKey}
         className="relative z-10 my-auto flex w-full max-w-2xl flex-col items-center text-center"
       >
-        {/* Yavaşça Genişleyen Altın Ufuk Çizgisi ve Yıldız Amblemi */}
+        {/* İnce, sade yatay çizgi */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.7 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-5 flex flex-col items-center"
-        >
-          <div className="relative flex h-12 w-12 items-center justify-center rounded-full border border-amber-200/30 bg-amber-200/[0.07] shadow-[0_0_40px_rgba(251,191,36,0.22)]">
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
-              className="absolute inset-1 rounded-full border border-dashed border-amber-200/35"
-            />
-            <Sparkles className="h-5 w-5 text-amber-200" />
-          </div>
-
-          <motion.div
-            initial={{ scaleX: 0, opacity: 0 }}
-            animate={{ scaleX: 1, opacity: 1 }}
-            transition={{ duration: 1.4, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-5 h-[1px] w-44 bg-gradient-to-r from-transparent via-amber-200/65 to-transparent sm:w-64"
-          />
-        </motion.div>
+          initial={{ scaleX: 0, opacity: 0 }}
+          animate={{ scaleX: 1, opacity: 1 }}
+          transition={{ duration: 1.4, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+          className="mb-6 h-px w-24 bg-gradient-to-r from-transparent via-white/35 to-transparent sm:w-36"
+        />
 
         {/* Üst Etiket */}
         <motion.span
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="text-[11px] font-semibold tracking-[0.38em] text-amber-200/85 uppercase"
+          transition={{ duration: 1.0, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          className="text-[10px] font-medium tracking-[0.42em] text-white/40 uppercase sm:text-[11px]"
         >
           YENİ BİR DÖNEM BAŞLIYOR
         </motion.span>
 
-        {/* Dev Sinematik 2027 Tipografisi */}
+        {/* Sakin, mat metalik 2027 tipografisi */}
         <motion.div
-          initial={{ opacity: 0, y: 22, scale: 0.94 }}
+          initial={{ opacity: 0, y: 18, scale: 0.96 }}
           animate={{
-            opacity: phase >= 1 ? 1 : 0.15,
-            y: phase >= 1 ? 0 : 18,
-            scale: phase >= 1 ? 1 : 0.95,
+            opacity: phase >= 1 ? 1 : 0.1,
+            y: phase >= 1 ? 0 : 14,
+            scale: phase >= 1 ? 1 : 0.97,
           }}
-          transition={{ duration: 1.25, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 1.35, ease: [0.16, 1, 0.3, 1] }}
           className="relative mt-2 select-none"
         >
           <h1
-            className="bg-gradient-to-b from-white via-[#fffbeb] to-[#f5d076] bg-clip-text text-[5.2rem] leading-none font-extrabold tracking-[-0.04em] text-transparent sm:text-[8.5rem]"
+            className="bg-gradient-to-b from-[#f4f1ea] via-[#d4cfc4] to-[#7c776e] bg-clip-text text-[5.1rem] leading-none font-semibold tracking-[-0.04em] text-transparent sm:text-[8.2rem]"
             style={{
-              filter: "drop-shadow(0 18px 45px rgba(245, 180, 65, 0.22))",
+              filter: "drop-shadow(0 18px 42px rgba(0, 0, 0, 0.58))",
             }}
           >
             2027
           </h1>
         </motion.div>
 
-        {/* Kademeli Açılan 2027 İyi Dilek Kartı & Sisteme Geç Butonu */}
+        {/* Loş füme cam kart & sade giriş butonu */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{
             opacity: phase >= 2 ? 1 : 0,
-            y: phase >= 2 ? 0 : 24,
+            y: phase >= 2 ? 0 : 20,
             pointerEvents: phase >= 2 ? "auto" : "none",
           }}
           transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-6 w-full rounded-[2rem] border border-white/15 bg-white/[0.035] px-6 py-7 shadow-[0_28px_80px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-xl sm:px-10 sm:py-8"
+          className="mt-7 w-full rounded-[1.85rem] border border-white/[0.08] bg-[#0a0d12]/60 px-6 py-7 shadow-[0_28px_72px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl sm:px-10 sm:py-8"
         >
-          <p className="text-xs font-semibold tracking-[0.26em] text-amber-200/90 uppercase">
+          <p className="text-[11px] font-medium tracking-[0.28em] text-white/40 uppercase">
             2027 YILI İÇİN İYİ DİLEKLERİMLE
           </p>
 
-          <h2 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          <h2 className="mt-3 text-xl font-semibold tracking-tight text-white/90 sm:text-3xl">
             Yeni Yılın Kutlu Olsun, Hoş Geldin.
           </h2>
 
-          <p className="mx-auto mt-3 max-w-lg text-xs leading-relaxed text-white/75 sm:text-sm">
+          <p className="mx-auto mt-3 max-w-lg text-xs leading-relaxed text-white/55 sm:text-sm">
             2027 sana ve sevdiklerine sağlık, huzur, cesaret ve emeklerinin karşılığını fazlasıyla
             aldığın unutulmaz bir yıl getirsin. Hazırsan çalışma masama geçelim.
           </p>
@@ -1322,7 +1282,7 @@ const IntroSplash = ({ onEnter }) => {
             <button
               type="button"
               onClick={handleProceed}
-              className="group relative inline-flex w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-[#fffbeb] via-white to-[#fde68a] px-8 py-4 text-xs font-extrabold tracking-[0.2em] text-[#06090f] shadow-[0_14px_38px_rgba(253,230,138,0.28)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_18px_48px_rgba(253,230,138,0.42)] active:scale-[0.98] cursor-pointer sm:w-auto sm:text-sm"
+              className="group inline-flex w-full items-center justify-center gap-3 rounded-2xl border border-white/15 bg-[#eae6de] px-8 py-3.5 text-xs font-bold tracking-[0.2em] text-[#090b0f] shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-all duration-300 hover:bg-white hover:shadow-[0_16px_38px_rgba(0,0,0,0.55)] active:scale-[0.985] cursor-pointer sm:w-auto sm:text-sm"
             >
               <span>SİSTEME GEÇ</span>
               <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
@@ -1331,20 +1291,20 @@ const IntroSplash = ({ onEnter }) => {
         </motion.div>
       </div>
 
-      {/* Alt Zarif Sahne İlerleme Göstergesi */}
-      <div className="relative z-10 flex w-full max-w-5xl items-center justify-between pt-2 text-[10px] tracking-[0.24em] text-white/40 uppercase">
+      {/* Alt Sade İlerleme Göstergesi */}
+      <div className="relative z-10 flex w-full max-w-5xl items-center justify-between pt-2 text-[10px] tracking-[0.24em] text-white/30 uppercase">
         <span>MUHAMMED FARUK KÖÇER</span>
         <div className="flex items-center gap-2">
           {[0, 1, 2].map((idx) => (
             <span
               key={idx}
-              className={`h-1 rounded-full transition-all duration-500 ${
-                phase >= idx ? "w-6 bg-amber-200/80" : "w-1.5 bg-white/20"
+              className={`h-0.5 rounded-full transition-all duration-700 ${
+                phase >= idx ? "w-5 bg-white/50" : "w-1.5 bg-white/15"
               }`}
             />
           ))}
         </div>
-        <span className="hidden sm:inline">SCROLL / CLICK TO ENTER</span>
+        <span className="hidden sm:inline">FARUK OS • 2027</span>
       </div>
     </motion.div>
   );
