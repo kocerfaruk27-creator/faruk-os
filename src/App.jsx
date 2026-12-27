@@ -1,15 +1,15 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
-import { driver } from "driver.js";
-import "driver.js/dist/driver.css";
-import Matter from "matter-js";
-import { Terminal as XTerm } from "@xterm/xterm";
-import { FitAddon } from "@xterm/addon-fit";
-import "@xterm/xterm/css/xterm.css";
 import { Howl } from "howler";
 import Lenis from "lenis";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import IntroFlower from "./components/IntroFlower";
+import { RecordConsole } from "./components/Turntable";
+import World from "./components/World";
+import { PROJECTS } from "./data/projects";
+import "./components/site.css";
 import {
   Briefcase,
   Music,
@@ -17,7 +17,7 @@ import {
   Tv,
   User,
   MessageSquare,
-  Hourglass,
+  DraftingCompass,
   ArrowLeft,
   Wifi,
   Battery,
@@ -34,9 +34,7 @@ import {
   ChevronRight,
   Quote,
   CheckCircle2,
-  Wrench,
-  Sparkles,
-  Cookie,
+  Snowflake,
   Gamepad2,
   Sun,
   Moon,
@@ -53,11 +51,11 @@ import {
   Orbit,
   HelpCircle,
   SkipForward,
-  SkipBack,
-  Play,
-  Pause,
-  Disc3,
 } from "lucide-react";
+
+// Yalnızca açıldıklarında indirilir
+const FarukTerminal = lazy(() => import("./components/FarukTerminal"));
+const PhysicsDesktopOverlay = lazy(() => import("./components/PhysicsDesktopOverlay"));
 
 const FORMSPREE_URL = "https://formspree.io/f/xnpdpzwg";
 
@@ -107,12 +105,21 @@ const PLAYLIST_TRACKS = [
   { id: "denize-dogru", title: "Denize Doğru", artist: "Mustafa Sandal", src: "/muzikler/denize-dogru.mp3" },
 ];
 
+// Tek ses motoru: her tıklamada yenisini açmak telefonda takılmaya yol açıyordu
+let audioCtx = null;
+const getAudio = () => {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!audioCtx) audioCtx = new AudioCtx();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+};
+
 const playClickSound = (soundEnabled) => {
   if (!soundEnabled) return;
   try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
+    const ctx = getAudio();
+    if (!ctx) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "triangle";
@@ -124,7 +131,33 @@ const playClickSound = (soundEnabled) => {
     gain.connect(ctx.destination);
     osc.start();
     osc.stop(ctx.currentTime + 0.05);
-  } catch (e) {}
+  } catch {}
+};
+
+// İğnenin plağa değme sesi ve kısa cızırtı
+const playNeedleDrop = () => {
+  try {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const rate = ctx.sampleRate;
+    const length = Math.floor(rate * 1.6);
+    const buffer = ctx.createBuffer(1, length, rate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      const t = i / rate;
+      const fade = 1 - i / length;
+      data[i] = (Math.random() - 0.5) * 0.05 * fade;
+      if (Math.random() > 0.9994) data[i] += (Math.random() - 0.5) * 0.9 * fade;
+      if (t < 0.09) data[i] += Math.sin(t * 2 * Math.PI * 70) * 0.5 * (1 - t / 0.09);
+    }
+    const src = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    gain.gain.value = 0.16;
+    src.buffer = buffer;
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    src.start();
+  } catch {}
 };
 
 const FOLDERS = [
@@ -140,8 +173,8 @@ const FOLDERS = [
   {
     id: "projelerim",
     title: "Projelerim",
-    subtitle: "Yakında Gelecekler",
-    icon: Hourglass,
+    subtitle: "Sera, IoT, Faruk OS",
+    icon: DraftingCompass,
     accent: "from-cyan-400/20 to-blue-500/5",
     iconColor: "text-cyan-300",
     tabs: ["Gelişim Aşamasında"],
@@ -954,495 +987,35 @@ const FORTUNE_MESSAGES = [
   "2027 sana sağlık, bereket, sevgi ve kendin olabildiğin bir hayat getirsin.",
 ];
 
-// Gerçekçi Vinil Pikap Görseli
-const RealisticVinylPlayer = ({ isPlaying, onToggle }) => {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      title={isPlaying ? "Plağa dokun ve durdur" : "Plağa dokun ve başlat"}
-      className="group relative flex h-32 w-36 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-gradient-to-br from-[#1b1f27] via-[#101318] to-[#080a0d] p-2 shadow-[0_14px_30px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] transition-transform active:scale-95 cursor-pointer sm:h-36 sm:w-40"
-    >
-      <div className="relative flex h-[106px] w-[106px] items-center justify-center rounded-full bg-[#060709] p-1 shadow-[inset_0_2px_10px_rgba(0,0,0,0.95),0_0_0_2px_rgba(255,255,255,0.08)] sm:h-[118px] sm:w-[118px]">
-        <div
-          className="relative h-full w-full rounded-full shadow-2xl"
-          style={{
-            background:
-              "conic-gradient(from 35deg, #121316 0deg, #2b2e36 32deg, #111215 68deg, #191b20 140deg, #323640 198deg, #101114 240deg, #1c1e24 315deg, #121316 360deg)",
-            animation: "spin 3.8s linear infinite",
-            animationPlayState: isPlaying ? "running" : "paused",
-          }}
-        >
-          <div
-            className="absolute inset-[5px] rounded-full opacity-55"
-            style={{
-              background:
-                "repeating-radial-gradient(circle at center, rgba(255,255,255,0.11) 0px, rgba(255,255,255,0.11) 1px, transparent 1.5px, transparent 3.5px)",
-            }}
-          />
-          <div className="absolute inset-0 rounded-full ring-1 ring-inset ring-white/15" />
-
-          <div className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#0b0d10] bg-gradient-to-br from-rose-500 via-amber-500 to-rose-700 shadow-inner sm:h-11 sm:w-11">
-            <div className="h-6 w-6 rounded-full border border-black/30" />
-            <div className="absolute h-2 w-2 rounded-full bg-[#d4d8df] ring-1 ring-black/70" />
-          </div>
-        </div>
-      </div>
-
-      <div
-        className="pointer-events-none absolute right-2.5 top-2.5 z-10 origin-top transition-transform duration-500 ease-out"
-        style={{
-          transform: isPlaying ? "rotate(23deg)" : "rotate(3deg)",
-        }}
-      >
-        <div className="mx-auto h-4 w-4 rounded-full border border-white/25 bg-gradient-to-b from-zinc-300 to-zinc-600 shadow-md" />
-        <div className="mx-auto -mt-0.5 h-16 w-[3px] rounded-full bg-gradient-to-r from-zinc-200 via-zinc-400 to-zinc-200 shadow sm:h-20" />
-        <div className="mx-auto -mt-0.5 h-3 w-2 rotate-12 rounded-sm bg-zinc-900 ring-1 ring-white/30" />
-      </div>
-
-      <span
-        className={`absolute bottom-2 left-2.5 h-1.5 w-1.5 rounded-full transition-colors ${
-          isPlaying ? "bg-emerald-400 shadow-[0_0_8px_#34d399]" : "bg-zinc-500"
-        }`}
-      />
-    </button>
-  );
-};
-
-// ============================================================================
-// SİNEMATİK & SAKİN GİRİŞ SAHNESİ (LOŞ GECE • 2027)
-// - Minimal, loş ve dingin tipografi (ikon / konfeti yok)
-// - GPU hızlandırmalı çok hafif yavaş süzülen toz partikülleri
-// ============================================================================
-const IntroSplash = ({ onEnter }) => {
-  const [sceneKey, setSceneKey] = useState(0);
-  const [phase, setPhase] = useState(0); // 0: Horizon, 1: 2027, 2: Wishes & CTA
-  const [isLeaving, setIsLeaving] = useState(false);
-  const canvasRef = useRef(null);
-  const stageRef = useRef(null);
-
-  // Hafif, sakin GPU Canvas: Loş ortamda çok yavaş süzülen ince toz partikülleri
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-
-    let animId;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-
-    const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    window.addEventListener("resize", resize);
-
-    const particleCount = width < 640 ? 24 : 38;
-    const motes = Array.from({ length: particleCount }, (_, i) => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: 0.5 + Math.random() * 1.15,
-      vx: (Math.random() - 0.5) * 0.08,
-      vy: -0.05 - Math.random() * 0.11,
-      twinkle: Math.random() * Math.PI * 2,
-      twinkleSpeed: 0.006 + Math.random() * 0.01,
-      isWarm: i % 3 === 0,
-    }));
-
-    const render = () => {
-      animId = requestAnimationFrame(render);
-      ctx.clearRect(0, 0, width, height);
-
-      for (let i = 0; i < motes.length; i++) {
-        const p = motes[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.twinkle += p.twinkleSpeed;
-
-        if (p.y < -10) {
-          p.y = height + 10;
-          p.x = Math.random() * width;
-        }
-        if (p.x < -10) p.x = width + 10;
-        if (p.x > width + 10) p.x = -10;
-
-        const alpha = 0.07 + ((Math.sin(p.twinkle) + 1) * 0.5) * 0.24;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.isWarm
-          ? `rgba(222, 212, 194, ${alpha})`
-          : `rgba(186, 196, 210, ${alpha * 0.85})`;
-        ctx.fill();
-      }
-    };
-
-    animId = requestAnimationFrame(render);
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener("resize", resize);
-    };
-  }, [sceneKey]);
-
-  // Sakin ve dengeli açılış zamanlaması (konfeti yok)
-  useEffect(() => {
-    setPhase(0);
-    const t1 = setTimeout(() => setPhase(1), 650);
-    const t2 = setTimeout(() => setPhase(2), 1750);
-
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, [sceneKey]);
-
-  // GSAP ile yumuşak üst şerit girişi
-  useEffect(() => {
-    if (!stageRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".cinema-stagger",
-        { y: 16, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 1.1,
-          stagger: 0.14,
-          ease: "power2.out",
-          clearProps: "transform",
-        }
-      );
-    }, stageRef);
-    return () => ctx.revert();
-  }, [sceneKey]);
-
-  const handleProceed = () => {
-    if (isLeaving) return;
-    setIsLeaving(true);
-    setTimeout(() => {
-      onEnter();
-    }, 380);
-  };
-
-  return (
-    <motion.div
-      ref={stageRef}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-between overflow-hidden bg-[#050608] px-5 py-6 text-white select-none sm:px-10 sm:py-8"
-      initial={{ opacity: 1 }}
-      animate={{
-        opacity: isLeaving ? 0 : 1,
-        scale: isLeaving ? 1.015 : 1,
-      }}
-      exit={{ opacity: 0, scale: 1.015 }}
-      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {/* 1. Katman: Duvar kağıdının loş ve dingin silueti */}
-      <motion.div
-        aria-hidden="true"
-        initial={{ scale: 1.08, opacity: 0 }}
-        animate={{ scale: 1.02, opacity: 0.14 }}
-        transition={{ duration: 3.2, ease: [0.16, 1, 0.3, 1] }}
-        className="pointer-events-none absolute inset-0 bg-cover bg-center"
-        style={{
-          backgroundImage: "url('/bg.jpg')",
-          filter: "blur(14px) saturate(0.45) brightness(0.62)",
-        }}
-      />
-
-      {/* 2. Katman: Loş gece ambiyansı ve derin vinyet */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 68% 52% at 50% 42%, rgba(206, 194, 170, 0.085) 0%, rgba(100, 116, 139, 0.045) 42%, rgba(5, 6, 8, 0.96) 80%)",
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#040507]/90 via-transparent to-[#040507]/95"
-      />
-
-      {/* 3. Katman: Sakin toz partikülleri */}
-      <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 z-[1]" />
-
-      {/* 4. Katman: Çok ince mimari kenar çerçevesi */}
-      <div className="pointer-events-none absolute inset-4 z-[2] hidden rounded-[2rem] border border-white/[0.045] sm:block" />
-
-      {/* Üst Sade Şerit */}
-      <div className="cinema-stagger relative z-10 flex w-full max-w-5xl items-center justify-between">
-        <div className="flex items-center gap-3">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/[0.03] text-[10px] font-semibold tracking-[0.14em] text-white/75">
-            FK
-          </span>
-          <div className="flex flex-col">
-            <span className="text-[11px] font-medium tracking-[0.28em] text-white/70 uppercase">
-              Faruk OS • Edition 2027
-            </span>
-            <span className="text-[10px] tracking-[0.16em] text-white/30">
-              İZMİR • KİŞİSEL DİJİTAL ÇALIŞMA MASASI
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {phase >= 2 && (
-            <button
-              type="button"
-              onClick={() => setSceneKey((k) => k + 1)}
-              className="rounded-full border border-white/12 bg-white/[0.025] px-3.5 py-1.5 text-[11px] font-medium text-white/55 transition hover:border-white/25 hover:bg-white/[0.06] hover:text-white/90 cursor-pointer"
-            >
-              ↻ Tekrar İzle
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={handleProceed}
-            className="rounded-full border border-white/15 bg-white/[0.035] px-4 py-1.5 text-[11px] font-medium tracking-wider text-white/70 transition hover:border-white/30 hover:bg-white/[0.08] hover:text-white cursor-pointer"
-          >
-            Atla →
-          </button>
-        </div>
-      </div>
-
-      {/* Merkez Minimal Sahne */}
-      <div
-        key={sceneKey}
-        className="relative z-10 my-auto flex w-full max-w-2xl flex-col items-center text-center"
-      >
-        {/* İnce, sade yatay çizgi */}
-        <motion.div
-          initial={{ scaleX: 0, opacity: 0 }}
-          animate={{ scaleX: 1, opacity: 1 }}
-          transition={{ duration: 1.4, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-6 h-px w-24 bg-gradient-to-r from-transparent via-white/35 to-transparent sm:w-36"
-        />
-
-        {/* Üst Etiket */}
-        <motion.span
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.0, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="text-[10px] font-medium tracking-[0.42em] text-white/40 uppercase sm:text-[11px]"
-        >
-          YENİ BİR DÖNEM BAŞLIYOR
-        </motion.span>
-
-        {/* Sakin, mat metalik 2027 tipografisi */}
-        <motion.div
-          initial={{ opacity: 0, y: 18, scale: 0.96 }}
-          animate={{
-            opacity: phase >= 1 ? 1 : 0.1,
-            y: phase >= 1 ? 0 : 14,
-            scale: phase >= 1 ? 1 : 0.97,
-          }}
-          transition={{ duration: 1.35, ease: [0.16, 1, 0.3, 1] }}
-          className="relative mt-2 select-none"
-        >
-          <h1
-            className="bg-gradient-to-b from-[#f4f1ea] via-[#d4cfc4] to-[#7c776e] bg-clip-text text-[5.1rem] leading-none font-semibold tracking-[-0.04em] text-transparent sm:text-[8.2rem]"
-            style={{
-              filter: "drop-shadow(0 18px 42px rgba(0, 0, 0, 0.58))",
-            }}
-          >
-            2027
-          </h1>
-        </motion.div>
-
-        {/* Loş füme cam kart & sade giriş butonu */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{
-            opacity: phase >= 2 ? 1 : 0,
-            y: phase >= 2 ? 0 : 20,
-            pointerEvents: phase >= 2 ? "auto" : "none",
-          }}
-          transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-7 w-full rounded-[1.85rem] border border-white/[0.08] bg-[#0a0d12]/60 px-6 py-7 shadow-[0_28px_72px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl sm:px-10 sm:py-8"
-        >
-          <p className="text-[11px] font-medium tracking-[0.28em] text-white/40 uppercase">
-            2027 YILI İÇİN İYİ DİLEKLERİMLE
-          </p>
-
-          <h2 className="mt-3 text-xl font-semibold tracking-tight text-white/90 sm:text-3xl">
-            Yeni Yılın Kutlu Olsun, Hoş Geldin.
-          </h2>
-
-          <p className="mx-auto mt-3 max-w-lg text-xs leading-relaxed text-white/55 sm:text-sm">
-            2027 sana ve sevdiklerine sağlık, huzur, cesaret ve emeklerinin karşılığını fazlasıyla
-            aldığın unutulmaz bir yıl getirsin. Hazırsan çalışma masama geçelim.
-          </p>
-
-          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <button
-              type="button"
-              onClick={handleProceed}
-              className="group inline-flex w-full items-center justify-center gap-3 rounded-2xl border border-white/15 bg-[#eae6de] px-8 py-3.5 text-xs font-bold tracking-[0.2em] text-[#090b0f] shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-all duration-300 hover:bg-white hover:shadow-[0_16px_38px_rgba(0,0,0,0.55)] active:scale-[0.985] cursor-pointer sm:w-auto sm:text-sm"
-            >
-              <span>SİSTEME GEÇ</span>
-              <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
-            </button>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Alt Sade İlerleme Göstergesi */}
-      <div className="relative z-10 flex w-full max-w-5xl items-center justify-between pt-2 text-[10px] tracking-[0.24em] text-white/30 uppercase">
-        <span>MUHAMMED FARUK KÖÇER</span>
-        <div className="flex items-center gap-2">
-          {[0, 1, 2].map((idx) => (
-            <span
-              key={idx}
-              className={`h-0.5 rounded-full transition-all duration-700 ${
-                phase >= idx ? "w-5 bg-white/50" : "w-1.5 bg-white/15"
-              }`}
-            />
-          ))}
-        </div>
-        <span className="hidden sm:inline">FARUK OS • 2027</span>
-      </div>
-    </motion.div>
-  );
-};
-
-// Üst Mat Cam Plak Çalar & Şans Kurabiyesi Kartı
-const MusicAndFortuneDeck = ({
-  soundFx,
-  currentTrack,
-  musicPlaying,
-  onToggleMusic,
-  onNextTrack,
-  onPrevTrack,
-  availableCount,
-  totalCount,
-}) => {
+// Pikap ve şans kurabiyesi
+const MusicAndFortuneDeck = ({ soundFx, availableCount, ...player }) => {
   const [fortuneIndex, setFortuneIndex] = useState(-1);
-  const [lastFortune, setLastFortune] = useState(-1);
 
   const openFortune = () => {
     playClickSound(soundFx);
     let next = Math.floor(Math.random() * FORTUNE_MESSAGES.length);
-    if (FORTUNE_MESSAGES.length > 1 && next === lastFortune) {
-      next = (next + 1) % FORTUNE_MESSAGES.length;
-    }
-    setLastFortune(next);
+    if (next === fortuneIndex) next = (next + 1) % FORTUNE_MESSAGES.length;
     setFortuneIndex(next);
-
-    confetti({
-      particleCount: 55,
-      spread: 70,
-      origin: { y: 0.55 },
-      colors: ["#fbbf24", "#38bdf8", "#f43f5e", "#34d399"],
-    });
   };
 
   return (
-    <div
-      id="tour-tree-card"
-      className="relative mx-auto w-full max-w-2xl overflow-hidden rounded-[2rem] border border-white/20 bg-[#0b1118]/85 px-4 py-4 shadow-[0_22px_55px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,255,255,0.16)] backdrop-blur-2xl sm:px-7 sm:py-5"
-    >
-      <div className="flex items-center gap-4 sm:gap-6">
-        <RealisticVinylPlayer isPlaying={musicPlaying} onToggle={onToggleMusic} />
-
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-emerald-300 uppercase">
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  musicPlaying ? "animate-ping bg-emerald-400" : "bg-zinc-400"
-                }`}
-              />
-              {musicPlaying ? "Plakta Çalıyor" : "Duraklatıldı"}
-            </span>
-            <span className="text-[11px] text-white/55">
-              {availableCount} / {totalCount} Parça
-            </span>
-          </div>
-
-          <h2 className="mt-2 truncate text-lg font-extrabold tracking-tight text-white sm:text-2xl">
-            {currentTrack.title}
-          </h2>
-          <p className="mt-0.5 truncate text-xs font-medium text-white/75 sm:text-sm">
-            {currentTrack.artist}
-          </p>
-
-          <div className="mt-3.5 flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onPrevTrack}
-              title="Önceki Şarkı"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20 active:scale-90 cursor-pointer"
-            >
-              <SkipBack className="h-4 w-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={onToggleMusic}
-              title={musicPlaying ? "Durdur" : "Oynat"}
-              className="flex h-10 items-center gap-2 rounded-full bg-white px-4 text-xs font-bold text-[#0b1118] shadow-md transition hover:bg-amber-100 active:scale-95 cursor-pointer"
-            >
-              {musicPlaying ? (
-                <>
-                  <Pause className="h-4 w-4 fill-current" />
-                  <span>Durdur</span>
-                </>
-              ) : (
-                <>
-                  <Play className="h-4 w-4 fill-current" />
-                  <span>Oynat</span>
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={onNextTrack}
-              title="Sonraki Şarkı"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20 active:scale-90 cursor-pointer"
-            >
-              <SkipForward className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-4 flex flex-col gap-2.5 border-t border-white/15 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2 text-xs font-medium text-white/85">
-          <Cookie className="h-4 w-4 shrink-0 text-amber-300" />
-          <span>Günün şans kurabiyesini kır…</span>
-        </div>
-        <button
-          type="button"
-          onClick={openFortune}
-          className="rounded-full border border-amber-300/40 bg-amber-400/15 px-4 py-1.5 text-[11px] font-bold text-amber-200 transition hover:bg-amber-400/25 active:scale-95 cursor-pointer"
-        >
-          🥠 Şansımı Öğren
-        </button>
-      </div>
-
-      <AnimatePresence>
+    <div id="tour-tree-card">
+      <RecordConsole {...player} countText={`arşivde ${availableCount} parça`}>
         {fortuneIndex >= 0 && (
-          <motion.div
-            initial={{ opacity: 0, height: 0, y: 6 }}
-            animate={{ opacity: 1, height: "auto", y: 0 }}
-            exit={{ opacity: 0, height: 0, y: 4 }}
-            className="mt-3 overflow-hidden rounded-2xl border border-amber-200/25 bg-white/[0.06] px-4 py-3"
+          <motion.p
+            key={fortuneIndex}
+            className="fortune"
+            initial={{ opacity: 0, y: -8, rotate: -1.5 }}
+            animate={{ opacity: 1, y: 0, rotate: 0 }}
+            aria-live="polite"
           >
-            <div className="flex items-start gap-2.5">
-              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-              <p className="text-xs leading-relaxed text-amber-50 sm:text-sm">
-                {FORTUNE_MESSAGES[fortuneIndex]}
-              </p>
-            </div>
-          </motion.div>
+            {FORTUNE_MESSAGES[fortuneIndex]}
+          </motion.p>
         )}
-      </AnimatePresence>
+        <button type="button" className="fortune-btn" onClick={openFortune}>
+          {fortuneIndex >= 0 ? "Bir kurabiye daha kır" : "Şans kurabiyesi kır"}
+        </button>
+      </RecordConsole>
     </div>
   );
 };
@@ -1485,7 +1058,7 @@ const WordGuessGame = () => {
 
     if (current === answer) {
       setFinished(true);
-      setNotice(`Tebrikler! ${next.length} denemede "${answer}" kelimesini buldun. 🎉`);
+      setNotice(`Tebrikler! ${next.length} denemede "${answer}" kelimesini buldun.`);
       confetti({
         particleCount: 110,
         spread: 85,
@@ -1667,305 +1240,6 @@ const WordGuessGame = () => {
   );
 };
 
-// Xterm.js Gerçek Terminal Bileşeni
-const FarukTerminal = ({ onOpenFolderById, onActivateGravity }) => {
-  const containerRef = useRef(null);
-  const termRef = useRef(null);
-  const onOpenRef = useRef(onOpenFolderById);
-  const onGravityRef = useRef(onActivateGravity);
-  const [matrixSkin, setMatrixSkin] = useState(false);
-
-  useEffect(() => {
-    onOpenRef.current = onOpenFolderById;
-    onGravityRef.current = onActivateGravity;
-  }, [onOpenFolderById, onActivateGravity]);
-
-  useEffect(() => {
-    if (termRef.current) {
-      termRef.current.options.theme = {
-        background: "#050a08",
-        foreground: matrixSkin ? "#4ade80" : "#e2e8f0",
-        cursor: matrixSkin ? "#4ade80" : "#38bdf8",
-        selectionBackground: "rgba(56, 189, 248, 0.3)",
-      };
-    }
-  }, [matrixSkin]);
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-
-    const term = new XTerm({
-      cursorBlink: true,
-      fontSize: 13,
-      fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
-      theme: {
-        background: "#050a08",
-        foreground: "#e2e8f0",
-        cursor: "#38bdf8",
-        selectionBackground: "rgba(56, 189, 248, 0.3)",
-      },
-    });
-    termRef.current = term;
-
-    const fitAddon = new FitAddon();
-    term.loadAddon(fitAddon);
-    term.open(containerRef.current);
-    fitAddon.fit();
-
-    const handleResize = () => {
-      try {
-        fitAddon.fit();
-      } catch {}
-    };
-    window.addEventListener("resize", handleResize);
-
-    const prompt = () => term.write("\r\n\x1b[1;36mfaruk@os\x1b[0m:\x1b[1;33m~\x1b[0m$ ");
-
-    term.writeln("\x1b[1;32mFaruk OS Terminal v3.1\x1b[0m — Gerçek Komut Satırı");
-    term.writeln("Kullanılabilir komutları görmek için \x1b[1;33mhelp\x1b[0m yazıp Enter'a bas.");
-    prompt();
-
-    let buffer = "";
-
-    const runCommand = (rawCmd) => {
-      const cmd = rawCmd.trim().toLowerCase();
-      if (!cmd) return;
-
-      if (cmd === "help") {
-        term.writeln("\r\n\x1b[1;36mKomutlar:\x1b[0m");
-        term.writeln("  \x1b[33mwhoami\x1b[0m     -> Faruk Köçer özet profili");
-        term.writeln("  \x1b[33mkariyer\x1b[0m    -> Kariyer penceresini açar");
-        term.writeln("  \x1b[33mfilmler\x1b[0m    -> Sinema arşivini açar");
-        term.writeln("  \x1b[33mmuzik\x1b[0m      -> Müzik arşivini açar");
-        term.writeln("  \x1b[33mgravity\x1b[0m    -> Masaüstünde 2D yerçekimini başlatır!");
-        term.writeln("  \x1b[33mmatrix\x1b[0m     -> Matrix fosfor temasını açar/kapatır");
-        term.writeln("  \x1b[33mclear\x1b[0m      -> Ekranı temizler");
-      } else if (cmd === "whoami") {
-        term.writeln("\r\n\x1b[1;32mMuhammed Faruk Köçer\x1b[0m");
-        term.writeln("• Otomasyon Teknikeri @ Vegevital Tarım A.Ş. (İzmir)");
-        term.writeln("• İÜC Kontrol ve Otomasyon Teknolojisi Mezunu");
-        term.writeln("• Uzmanlık: PLC (TIA Portal), SCADA, VFD Sürücüler, Akıllı Sera");
-      } else if (cmd === "kariyer") {
-        term.writeln("\r\nKariyer penceresi açılıyor...");
-        setTimeout(() => onOpenRef.current?.("kariyer"), 350);
-      } else if (cmd === "filmler") {
-        term.writeln("\r\nSinema arşivi açılıyor...");
-        setTimeout(() => onOpenRef.current?.("filmler"), 350);
-      } else if (cmd === "muzik" || cmd === "muzikler") {
-        term.writeln("\r\nMüzik koleksiyonu açılıyor...");
-        setTimeout(() => onOpenRef.current?.("muzikler"), 350);
-      } else if (cmd === "gravity" || cmd === "yercekimi") {
-        term.writeln("\r\n\x1b[1;35m2D Yerçekimi motoru devreye alınıyor...\x1b[0m");
-        setTimeout(() => onGravityRef.current?.(), 400);
-      } else if (cmd === "matrix") {
-        setMatrixSkin((v) => !v);
-        term.writeln("\r\n\x1b[1;32mMatrix modu değiştirildi.\x1b[0m");
-      } else if (cmd === "clear") {
-        term.clear();
-      } else {
-        term.writeln(`\r\n\x1b[31mKomut bulunamadı:\x1b[0m ${cmd} (Yardım için 'help' yaz)`);
-      }
-    };
-
-    const disposable = term.onData((data) => {
-      for (let i = 0; i < data.length; i++) {
-        const ch = data[i];
-        const code = ch.charCodeAt(0);
-
-        if (ch === "\r") {
-          runCommand(buffer);
-          buffer = "";
-          prompt();
-        } else if (ch === "\u007F" || ch === "\b") {
-          if (buffer.length > 0) {
-            buffer = buffer.slice(0, -1);
-            term.write("\b \b");
-          }
-        } else if (ch === "\u0003") {
-          buffer = "";
-          term.write("^C");
-          prompt();
-        } else if (code >= 32 && code !== 127) {
-          buffer += ch;
-          term.write(ch);
-        }
-      }
-    });
-
-    setTimeout(() => {
-      try {
-        fitAddon.fit();
-        term.focus();
-      } catch {}
-    }, 50);
-
-    return () => {
-      disposable.dispose();
-      window.removeEventListener("resize", handleResize);
-      term.dispose();
-      termRef.current = null;
-    };
-  }, []);
-
-  return (
-    <div className="mx-auto flex h-full max-w-3xl flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-lime-200/90">
-        <span>İpucu: Buraya tıklayıp klavyeden komut yazabilirsin.</span>
-        <div className="flex gap-1.5">
-          {["help", "whoami", "gravity", "matrix"].map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => termRef.current?.focus()}
-              className="rounded-md border border-lime-400/35 bg-lime-400/10 px-2 py-0.5 font-mono text-[11px] cursor-pointer"
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div
-        ref={containerRef}
-        onClick={() => termRef.current?.focus()}
-        className="min-h-[340px] flex-1 overflow-hidden rounded-2xl border border-lime-400/35 bg-[#050a08] p-3 shadow-2xl"
-      />
-    </div>
-  );
-};
-
-// Matter.js 2D Yerçekimi / Fizik Motoru Katmanı
-const PhysicsDesktopOverlay = ({ items, initialRects, onExit, onOpenFolder }) => {
-  const physicsSurfaceRef = useRef(null);
-  const cardRefs = useRef([]);
-
-  useEffect(() => {
-    const surface = physicsSurfaceRef.current;
-    if (!surface || initialRects.length === 0) return;
-
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-
-    const engine = Matter.Engine.create();
-    engine.gravity.y = 0.78;
-
-    const wallThickness = 120;
-    const walls = [
-      Matter.Bodies.rectangle(width / 2, height + wallThickness / 2 - 12, width * 2, wallThickness, {
-        isStatic: true,
-        restitution: 0.62,
-      }),
-      Matter.Bodies.rectangle(width / 2, -wallThickness / 2 + 42, width * 2, wallThickness, {
-        isStatic: true,
-      }),
-      Matter.Bodies.rectangle(-wallThickness / 2, height / 2, wallThickness, height * 2, {
-        isStatic: true,
-        restitution: 0.62,
-      }),
-      Matter.Bodies.rectangle(width + wallThickness / 2, height / 2, wallThickness, height * 2, {
-        isStatic: true,
-        restitution: 0.62,
-      }),
-    ];
-
-    const bodies = initialRects.map((rect) =>
-      Matter.Bodies.rectangle(
-        rect.left + rect.width / 2,
-        rect.top + rect.height / 2,
-        rect.width,
-        rect.height,
-        {
-          restitution: 0.68,
-          friction: 0.12,
-          frictionAir: 0.008,
-          chamfer: { radius: 22 },
-        }
-      )
-    );
-
-    const mouse = Matter.Mouse.create(surface);
-    const mouseConstraint = Matter.MouseConstraint.create(engine, {
-      mouse,
-      constraint: {
-        stiffness: 0.22,
-        render: { visible: false },
-      },
-    });
-
-    Matter.Composite.add(engine.world, [...walls, ...bodies, mouseConstraint]);
-
-    let animId;
-    const update = () => {
-      Matter.Engine.update(engine, 1000 / 60);
-      bodies.forEach((body, idx) => {
-        const el = cardRefs.current[idx];
-        const rect = initialRects[idx];
-        if (el && rect) {
-          const x = body.position.x - rect.width / 2;
-          const y = body.position.y - rect.height / 2;
-          el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${body.angle}rad)`;
-        }
-      });
-      animId = requestAnimationFrame(update);
-    };
-
-    animId = requestAnimationFrame(update);
-
-    return () => {
-      cancelAnimationFrame(animId);
-      Matter.Composite.clear(engine.world, false);
-      Matter.Engine.clear(engine);
-    };
-  }, [initialRects]);
-
-  return (
-    <>
-      <div className="fixed top-14 left-1/2 z-[90] flex w-[92vw] max-w-md -translate-x-1/2 items-center justify-between gap-2 rounded-full border border-amber-300/60 bg-black/85 px-4 py-2 text-xs text-white shadow-2xl">
-        <div className="flex items-center gap-2 min-w-0">
-          <Orbit className="h-4 w-4 shrink-0 animate-spin text-amber-300" />
-          <span className="truncate">2D Yerçekimi — Kartları tutup fırlat!</span>
-        </div>
-        <button
-          type="button"
-          onClick={onExit}
-          className="shrink-0 rounded-full bg-amber-400 px-3.5 py-1.5 text-[11px] font-bold text-black transition hover:bg-amber-300 active:scale-95 cursor-pointer"
-        >
-          Toparla
-        </button>
-      </div>
-
-      <div ref={physicsSurfaceRef} className="fixed inset-0 z-[25] touch-none overflow-hidden select-none">
-        {items.map((item, idx) => {
-          const Icon = item.icon;
-          const rect = initialRects[idx] || { width: 120, height: 120 };
-          return (
-            <div
-              key={`phys-${item.id}`}
-              ref={(el) => (cardRefs.current[idx] = el)}
-              onDoubleClick={() => {
-                if (!item.isGravityAction) onOpenFolder(item);
-              }}
-              style={{
-                width: rect.width,
-                height: rect.height,
-                left: 0,
-                top: 0,
-              }}
-              className="real-folder real-folder-night glass-text absolute flex cursor-grab flex-col items-center justify-center rounded-3xl p-3 active:cursor-grabbing"
-            >
-              <div
-                className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${item.accent} border border-white/45`}
-              >
-                <Icon className={`h-6 w-6 ${item.iconColor}`} />
-              </div>
-              <span className="mt-2 text-center text-xs font-bold text-white">{item.title}</span>
-            </div>
-          );
-        })}
-      </div>
-    </>
-  );
-};
-
 const SnowfallCanvas = ({ boostSnow }) => {
   const canvasRef = useRef(null);
 
@@ -1975,6 +1249,7 @@ const SnowfallCanvas = ({ boostSnow }) => {
     const ctx = canvas.getContext("2d");
 
     let animId;
+    let drawn = false;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
@@ -1985,7 +1260,7 @@ const SnowfallCanvas = ({ boostSnow }) => {
     };
     window.addEventListener("resize", handleResize);
 
-    const baseCount = width < 640 ? 45 : 75;
+    const baseCount = width < 640 ? 26 : 70;
     const count = boostSnow ? baseCount * 2 : baseCount;
     const flakes = Array.from({ length: count }, () => ({
       x: Math.random() * width,
@@ -1998,7 +1273,11 @@ const SnowfallCanvas = ({ boostSnow }) => {
 
     const render = () => {
       animId = requestAnimationFrame(render);
+      const visible = window.scrollY < height * 1.6;
+      if (!visible && !drawn) return;
       ctx.clearRect(0, 0, width, height);
+      drawn = visible;
+      if (!visible) return;
 
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
@@ -2292,7 +1571,7 @@ const InstagramMovieFeed = ({ items, soundFx }) => {
                   </button>
                 </div>
 
-                <span className="text-[10px] text-white/80">Çift tıkla ❤️</span>
+                <span className="text-[10px] text-white/80">Beğenmek için çift tıkla</span>
               </div>
 
               <div className="px-4 pb-4 pt-2 space-y-2.5">
@@ -2321,8 +1600,10 @@ export default function App() {
   const [now, setNow] = useState(new Date());
   const [themeMode, setThemeMode] = useState("night");
   const [musicPlaying, setMusicPlaying] = useState(false);
-  const [availableTracks, setAvailableTracks] = useState([PLAYLIST_TRACKS[0]]);
-  const [currentTrack, setCurrentTrack] = useState(PLAYLIST_TRACKS[0]);
+  const [availableTracks, setAvailableTracks] = useState(PLAYLIST_TRACKS);
+  const [currentTrack, setCurrentTrack] = useState(
+    () => PLAYLIST_TRACKS[Math.floor(Math.random() * PLAYLIST_TRACKS.length)]
+  );
   const [soundFx] = useState(true);
 
   const [islandOpen, setIslandOpen] = useState(false);
@@ -2345,6 +1626,9 @@ export default function App() {
   const [noteStatus, setNoteStatus] = useState("idle");
   const [noteErrorMsg, setNoteErrorMsg] = useState("");
 
+  const availableTracksRef = useRef(availableTracks);
+  availableTracksRef.current = availableTracks;
+  const pageLenisRef = useRef(null);
   const howlRef = useRef(null);
   const soundIdRef = useRef(null);
   const fadeTimerRef = useRef(null);
@@ -2373,8 +1657,10 @@ export default function App() {
       const valid = checks.filter(Boolean);
       if (valid.length > 0) {
         setAvailableTracks(valid);
-        const randomInitial = valid[Math.floor(Math.random() * valid.length)];
-        setCurrentTrack(randomInitial);
+        // Çalan şarkıyı bölme; yalnızca seçili dosya yoksa değiştir
+        setCurrentTrack((cur) =>
+          valid.some((t) => t.id === cur.id) ? cur : valid[Math.floor(Math.random() * valid.length)]
+        );
       }
     };
 
@@ -2397,15 +1683,17 @@ export default function App() {
 
     const sound = new Howl({
       src: [currentTrack.src],
-      loop: availableTracks.length <= 1,
       volume: 0.35,
       html5: true,
+      preload: "metadata",
       onend: () => {
-        if (availableTracks.length > 1) {
-          const curIdx = availableTracks.findIndex((t) => t.id === currentTrack.id);
-          const nextIdx = (curIdx + 1) % availableTracks.length;
-          setCurrentTrack(availableTracks[nextIdx]);
+        const list = availableTracksRef.current;
+        if (list.length <= 1) {
+          soundIdRef.current = sound.play();
+          return;
         }
+        const curIdx = list.findIndex((t) => t.id === currentTrack.id);
+        setCurrentTrack(list[(curIdx + 1) % list.length]);
       },
     });
     howlRef.current = sound;
@@ -2425,21 +1713,21 @@ export default function App() {
       if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
       sound.unload();
     };
-  }, [currentTrack, availableTracks]);
+  }, [currentTrack]);
 
   useEffect(() => {
     if (entered && !zenMode && !gravityMode) {
       gsap.fromTo(
         ".desktop-folder-card",
-        { y: 22, opacity: 0, scale: 0.94 },
+        { y: 22, opacity: 0, scale: 0.97 },
         {
           y: 0,
           opacity: 1,
           scale: 1,
           duration: 0.5,
           stagger: 0.04,
-          ease: "back.out(1.4)",
-          clearProps: "transform",
+          ease: "power3.out",
+          clearProps: "transform,opacity",
         }
       );
     }
@@ -2469,12 +1757,60 @@ export default function App() {
     };
   }, [activeFolder, activeTab]);
 
+  // Masaüstünde yumuşak kaydırma; telefonda tarayıcının kendi kaydırması en akıcısı
+  useEffect(() => {
+    if (!entered) return;
+    const fine = window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches;
+    if (!fine) return;
+    const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
+    pageLenisRef.current = lenis;
+    lenis.on("scroll", ScrollTrigger.update);
+    const tick = (time) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    return () => {
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+      pageLenisRef.current = null;
+    };
+  }, [entered]);
+
+  const scrollLocked = !entered || !!activeFolder || spotlightOpen || gravityMode;
+  useEffect(() => {
+    document.documentElement.classList.toggle("kilit", scrollLocked);
+    if (scrollLocked) pageLenisRef.current?.stop();
+    else pageLenisRef.current?.start();
+    return () => document.documentElement.classList.remove("kilit");
+  }, [scrollLocked]);
+
+  const scrollToProjects = (index = 0) => {
+    playClickSound(soundFx);
+    const el = document.querySelector([".s-sera", ".s-iot", ".s-os"][index]);
+    if (!el) return;
+    if (pageLenisRef.current) pageLenisRef.current.scrollTo(el, { duration: 2 });
+    else el.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const getProgress = useCallback(() => {
+    const sound = howlRef.current;
+    const duration = sound?.duration() || 0;
+    const seek = sound?.seek();
+    return duration && typeof seek === "number" ? Math.min(1, seek / duration) : 0;
+  }, []);
+
+  const actionsRef = useRef({});
+  const openFromWorld = useCallback((id) => actionsRef.current.open(id), []);
+  const selectFromWorld = useCallback((track) => actionsRef.current.select(track), []);
+
   useEffect(() => {
     document.title = "Faruk OS — Kişisel Dijital Masaüstü";
   }, []);
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000);
+    const timer = setInterval(() => {
+      const next = new Date();
+      // Sayfa her saniye değil, yalnızca dakika değişince yenilensin
+      setNow((prev) => (prev.getMinutes() === next.getMinutes() ? prev : next));
+    }, 1000);
     return () => clearInterval(timer);
   }, []);
 
@@ -2607,7 +1943,7 @@ export default function App() {
   };
 
   const handleEnterSystem = () => {
-    playClickSound(true);
+    playNeedleDrop();
     setEntered(true);
     startMusicSmoothly();
   };
@@ -2617,6 +1953,7 @@ export default function App() {
     if (musicPlaying) {
       stopMusicSmoothly();
     } else {
+      playNeedleDrop();
       startMusicSmoothly();
     }
   };
@@ -2627,13 +1964,15 @@ export default function App() {
     setSpotlightOpen(false);
     setActiveFolder(null);
     setZenMode(false);
+    if (pageLenisRef.current) pageLenisRef.current.scrollTo(0, { immediate: true, force: true });
+    else window.scrollTo(0, 0);
 
     requestAnimationFrame(() => {
       const rects = DESKTOP_ITEMS.map((_, i) => {
         const el = folderCardRefs.current[i];
         if (el) {
           const r = el.getBoundingClientRect();
-          return { left: r.left, top: r.top, width: r.width || 125, height: r.height || 125 };
+          return { left: r.left, top: r.top, width: Math.min(r.width || 125, 170), height: Math.min(r.height || 125, 130) };
         }
         return {
           left: 60 + (i % 5) * 140,
@@ -2653,12 +1992,16 @@ export default function App() {
     setZenMode(false);
     setGravityMode(false);
 
-    setTimeout(() => {
+    if (pageLenisRef.current) pageLenisRef.current.scrollTo(0, { immediate: true, force: true });
+    else window.scrollTo(0, 0);
+
+    setTimeout(async () => {
+      const [{ driver }] = await Promise.all([import("driver.js"), import("driver.js/dist/driver.css")]);
       const tour = driver({
         showProgress: true,
         nextBtnText: "İleri →",
         prevBtnText: "← Geri",
-        doneBtnText: "Keşfet ✨",
+        doneBtnText: "Bitti",
         steps: [
           {
             element: "#tour-island",
@@ -2721,6 +2064,11 @@ export default function App() {
     playClickSound(soundFx);
     window.history.pushState("", document.title, window.location.pathname);
     setActiveFolder(null);
+  };
+
+  actionsRef.current = {
+    open: (id) => openFolder(FOLDERS.find((f) => f.id === id)),
+    select: selectSpecificTrack,
   };
 
   const pickRandomSuggestion = () => {
@@ -2809,7 +2157,7 @@ export default function App() {
 
     const results = [];
 
-    if ("yercekimi".includes(q) || "gravity".includes(q) || "fizik".includes(q) || "2d".includes(q)) {
+    if ("yercekimi".includes(q) || "yerçekimi".includes(q) || "gravity".includes(q) || "fizik".includes(q) || "2d".includes(q)) {
       results.push({
         label: "Yerçekimi Modunu Başlat (2D)",
         sub: "Matter.js 2D fizik motoru ile masaüstü kartlarını düşür",
@@ -2885,10 +2233,12 @@ export default function App() {
 
     if (activeFolder.id === "terminal") {
       return (
-        <FarukTerminal
-          onOpenFolderById={(id) => openFolder(FOLDERS.find((f) => f.id === id))}
-          onActivateGravity={activateGravity}
-        />
+        <Suspense fallback={<p className="p-4 text-sm">Terminal açılıyor…</p>}>
+          <FarukTerminal
+            onOpenFolderById={(id) => openFolder(FOLDERS.find((f) => f.id === id))}
+            onActivateGravity={activateGravity}
+          />
+        </Suspense>
       );
     }
 
@@ -3027,50 +2377,28 @@ export default function App() {
     if (activeFolder.id === "projelerim") {
       return (
         <div className="space-y-6">
-          <div className="real-card glass-text flex flex-col items-center justify-center rounded-2xl p-8 text-center text-white">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-300/50 bg-cyan-400/20">
-              <Hourglass className="h-8 w-8 animate-pulse text-cyan-300" />
-            </div>
-            <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-cyan-300/45 bg-cyan-400/20 px-3.5 py-1 text-xs font-semibold text-cyan-200">
-              <Wrench className="h-3.5 w-3.5" /> Gelişim Aşamasında
-            </span>
-            <h3 className="mt-3 text-2xl font-bold">Yeni Projeler Çok Yakında Burada</h3>
-            <p className="mt-2 max-w-lg text-sm leading-relaxed text-white/95">
-              Endüstriyel otomasyon, PLC/SCADA kontrol panoları, akıllı sera sulama ve gübreleme sistemleri ile gömülü yazılım projelerimi burada yayınlamak üzere hazırlıyorum.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {[
-              {
-                title: "Sera Sulama & EC/pH Kontrol Ünitesi",
-                desc: "PLC tabanlı otomatik dozajlama ve vana kontrol mimarisi.",
-                status: "Tasarım & Test",
-              },
-              {
-                title: "Gömülü Sistem & IoT Prototipleri",
-                desc: "ESP32 ve sensör ağları ile uzaktan izleme modülleri.",
-                status: "Geliştiriliyor",
-              },
-              {
-                title: "Faruk OS Yeni Modüller",
-                desc: "Kişisel çalışma masası için yeni interaktif araçlar.",
-                status: "Yakında",
-              },
-            ].map((proj) => (
-              <div key={proj.title} className="real-card glass-text flex flex-col justify-between rounded-2xl p-5 text-white">
-                <div>
-                  <span className="inline-block rounded-md border border-cyan-300/40 bg-cyan-400/20 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-200">
-                    {proj.status}
-                  </span>
-                  <h4 className="mt-2.5 font-bold">{proj.title}</h4>
-                  <p className="mt-1.5 text-xs leading-relaxed text-white/90">{proj.desc}</p>
+          <div className="grid gap-4">
+            {PROJECTS.map((proj, i) => (
+              <article key={proj.id} className="real-card rounded-2xl p-5 text-white sm:p-7">
+                <h3 className="text-xl font-bold sm:text-2xl">{proj.title}</h3>
+                <p className="mt-2 max-w-2xl leading-relaxed text-white/90">{proj.desc}</p>
+                {proj.parts.length > 0 && (
+                  <p className="mt-2 text-sm text-white/75">{proj.parts.join(", ")}</p>
+                )}
+                <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+                  <span className="text-cyan-200">{proj.status}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeFolder();
+                      setTimeout(() => scrollToProjects(i), 250);
+                    }}
+                    className="min-h-11 font-bold underline underline-offset-4 cursor-pointer"
+                  >
+                    Sahnesine git
+                  </button>
                 </div>
-                <div className="mt-4 flex items-center gap-1.5 text-[11px] text-white/80">
-                  <Hourglass className="h-3.5 w-3.5 text-cyan-300" />
-                  <span>Yakında eklenecek</span>
-                </div>
-              </div>
+              </article>
             ))}
           </div>
 
@@ -3130,57 +2458,16 @@ export default function App() {
 
       return (
         <div>
-          <div className="real-card glass-text mb-5 rounded-2xl p-4 text-white">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex min-w-0 items-center gap-4">
-                <RealisticVinylPlayer isPlaying={musicPlaying} onToggle={toggleMusic} />
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-rose-300">
-                    <Disc3 className={`h-3.5 w-3.5 ${musicPlaying ? "animate-spin" : ""}`} />
-                    <span>Şu An Plakta</span>
-                  </div>
-                  <h3 className="mt-0.5 truncate text-base font-bold sm:text-lg">
-                    {currentTrack.title}
-                  </h3>
-                  <p className="truncate text-xs text-white/90">{currentTrack.artist}</p>
-                  <p className="mt-1 text-[10px] text-white/75">
-                    {musicPlaying ? "Plak dönüyor..." : "Plak durdu"} • Yüklü Parça:{" "}
-                    {availableTracks.length} / {PLAYLIST_TRACKS.length}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {availableTracks.length > 1 && (
-                  <button
-                    onClick={switchToPrevTrack}
-                    className="inline-flex items-center justify-center rounded-xl border border-white/35 bg-white/10 p-2.5 text-white transition hover:bg-white/20 cursor-pointer"
-                    title="Önceki Şarkı"
-                  >
-                    <SkipBack className="h-4 w-4" />
-                  </button>
-                )}
-
-                <button
-                  onClick={toggleMusic}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-300/55 bg-rose-500/75 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-rose-500 cursor-pointer"
-                >
-                  {musicPlaying ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-                  <span>{musicPlaying ? "Durdur" : "Başlat"}</span>
-                </button>
-
-                {availableTracks.length > 1 && (
-                  <button
-                    onClick={switchToNextTrack}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/35 bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-white/20 cursor-pointer"
-                    title="Sonraki Şarkı"
-                  >
-                    <SkipForward className="h-4 w-4 text-amber-300" />
-                    <span>Sonraki</span>
-                  </button>
-                )}
-              </div>
-            </div>
+          <div className="mb-5">
+            <RecordConsole
+              track={currentTrack}
+              playing={musicPlaying}
+              onToggle={toggleMusic}
+              onPrev={switchToPrevTrack}
+              onNext={switchToNextTrack}
+              getProgress={getProgress}
+              countText={`arşivde ${availableTracks.length} parça`}
+            />
 
             {availableTracks.length > 1 && (
               <div className="mt-3.5 border-t border-white/20 pt-3">
@@ -3405,7 +2692,7 @@ export default function App() {
   const activeTheme = activeFolder ? FOLDER_THEMES[activeFolder.id] || FOLDER_THEMES.kariyer : null;
 
   return (
-    <div className="faruk-os relative min-h-[100svh] w-full overflow-x-hidden select-none font-sans text-white">
+    <div className="faruk-os relative min-h-[100svh] w-full overflow-x-clip select-none text-white">
       <style>{`
         .faruk-os {
           isolation: isolate;
@@ -3413,7 +2700,7 @@ export default function App() {
 
         .faruk-wallpaper {
           position: fixed; inset: 0; z-index: -3;
-          background-image: url('/bg.jpg');
+          background-image: url('/bg-genis.webp');
           background-size: cover; background-position: center 54%;
           background-repeat: no-repeat;
           transform: scale(1.015);
@@ -3523,11 +2810,11 @@ export default function App() {
 
         button { -webkit-tap-highlight-color: transparent; }
         @media (max-width: 640px) {
-          .faruk-wallpaper { background-position: 58% center; transform: none; }
+          .faruk-wallpaper { background-image: url('/bg-mobil.webp'); background-position: center; }
         }
       `}</style>
 
-      <AnimatePresence>{!entered && <IntroSplash onEnter={handleEnterSystem} />}</AnimatePresence>
+      <AnimatePresence>{!entered && <IntroFlower onEnter={handleEnterSystem} />}</AnimatePresence>
 
       <div className="faruk-wallpaper" aria-hidden="true" />
       <div
@@ -3542,6 +2829,7 @@ export default function App() {
       {entered && <SnowfallCanvas boostSnow={boostSnow} />}
 
       {gravityMode && (
+        <Suspense fallback={null}>
         <PhysicsDesktopOverlay
           items={DESKTOP_ITEMS}
           initialRects={initialPhysicsRects}
@@ -3551,13 +2839,11 @@ export default function App() {
             openFolder(f);
           }}
         />
+        </Suspense>
       )}
 
-      <header className="real-glass real-glass-night glass-text relative z-20 flex items-center justify-between gap-2 border-x-0 border-t-0 border-b border-white/30 px-3 py-2 text-xs font-medium text-white sm:px-6">
+      <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-2 bg-[#14120e]/85 px-3 py-1.5 text-sm font-medium text-[#efe3c6] sm:px-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-5 w-5 items-center justify-center rounded-md border border-sky-300/60 bg-sky-400/20 text-[11px] font-black text-sky-200">
-            F
-          </span>
           <span className="tracking-wide font-semibold">Faruk OS</span>
         </div>
 
@@ -3569,27 +2855,8 @@ export default function App() {
             }}
             className="flex items-center gap-2.5 rounded-full border border-white/45 bg-black/25 px-3.5 py-1 text-[11px] font-medium text-white shadow-lg transition hover:border-white/75 hover:bg-black/40 cursor-pointer"
           >
-            <span className="relative flex h-2 w-2">
-              <span
-                className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${
-                  musicPlaying ? "bg-emerald-400" : "bg-sky-400"
-                }`}
-              />
-              <span
-                className={`relative inline-flex h-2 w-2 rounded-full ${
-                  musicPlaying ? "bg-emerald-400" : "bg-sky-400"
-                }`}
-              />
-            </span>
             <span className="hidden md:inline text-white">{formattedDate}</span>
             <span className="md:hidden text-white">{formattedTime}</span>
-            {musicPlaying && (
-              <span className="flex items-end gap-0.5 h-3" aria-hidden="true">
-                <span className="w-0.5 h-2 bg-rose-400 animate-pulse" />
-                <span className="w-0.5 h-3 bg-amber-300 animate-bounce" />
-                <span className="w-0.5 h-1.5 bg-emerald-300 animate-pulse" />
-              </span>
-            )}
           </button>
 
           <AnimatePresence>
@@ -3621,7 +2888,7 @@ export default function App() {
                         : "border-white/25 bg-black/20 text-white hover:bg-black/35"
                     }`}
                   >
-                    <Sparkles className="h-4 w-4 shrink-0 text-sky-300" />
+                    <Snowflake className="h-4 w-4 shrink-0 text-sky-300" />
                     <div>
                       <div className="font-semibold">Tipi Modu</div>
                       <div className="text-[10px] text-white/80">{boostSnow ? "Açık" : "Normal"}</div>
@@ -3686,7 +2953,7 @@ export default function App() {
                     className="mt-2 cursor-pointer rounded-2xl border border-amber-300/50 bg-black/30 p-2.5 transition hover:bg-black/45"
                   >
                     <div className="text-[10px] font-bold uppercase tracking-wider text-amber-200">
-                      🎲 {randomPick.type} (Açmak için tıkla)
+                      {randomPick.type} (Açmak için tıkla)
                     </div>
                     <div className="mt-0.5 text-xs font-bold text-white">{randomPick.title}</div>
                     <div className="text-[11px] text-white/85">{randomPick.detail}</div>
@@ -3790,6 +3057,7 @@ export default function App() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSpotlightOpen(false)}
+            data-lenis-prevent
             className="fixed inset-0 z-40 flex items-start justify-center bg-black/45 px-4 pt-20"
           >
             <motion.div
@@ -3839,79 +3107,97 @@ export default function App() {
       </AnimatePresence>
 
       <main
-        className={`relative z-10 mx-auto flex min-h-[calc(100svh-48px)] max-w-7xl flex-col justify-between px-3 py-4 transition-opacity duration-200 sm:min-h-[calc(100dvh-76px)] sm:px-6 sm:py-6 lg:px-10 ${
+        className={`relative z-10 mx-auto flex min-h-[100svh] max-w-[1400px] flex-col justify-center gap-4 px-3 pt-16 pb-24 transition-opacity duration-200 sm:px-6 ${
           activeFolder ? "pointer-events-none opacity-0" : "opacity-100"
-        }`}
+        } ${isDay ? "is-day" : ""}`}
       >
         {!zenMode && (
-          <MusicAndFortuneDeck
-            soundFx={soundFx}
-            currentTrack={currentTrack}
-            musicPlaying={musicPlaying}
-            onToggleMusic={toggleMusic}
-            onNextTrack={switchToNextTrack}
-            onPrevTrack={switchToPrevTrack}
-            availableCount={availableTracks.length}
-            totalCount={PLAYLIST_TRACKS.length}
-          />
-        )}
+          <div className="desk-top">
+            <MusicAndFortuneDeck
+              soundFx={soundFx}
+              track={currentTrack}
+              playing={musicPlaying}
+              onToggle={toggleMusic}
+              onNext={switchToNextTrack}
+              onPrev={switchToPrevTrack}
+              getProgress={getProgress}
+              availableCount={availableTracks.length}
+            />
 
-        {!zenMode && (
-          <div id="tour-folders" className="my-auto py-5 sm:py-6">
-            <div
-              className={`grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-5 transition-opacity ${
-                gravityMode ? "opacity-0 pointer-events-none" : "opacity-100"
-              }`}
+            <section
+              ref={(el) => {
+                folderCardRefs.current[1] = el;
+              }}
+              className={`desk-projects ${gravityMode ? "invisible" : ""}`}
             >
-              {DESKTOP_ITEMS.map((item, idx) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.id}
-                    ref={(el) => (folderCardRefs.current[idx] = el)}
-                    onClick={() => handleDesktopItemClick(item)}
-                    className={`desktop-folder-card real-folder glass-text group flex min-w-0 touch-manipulation flex-col items-center rounded-2xl p-3 transition-all duration-300 hover:-translate-y-1 active:scale-[.97] cursor-pointer sm:rounded-3xl sm:p-4 ${
-                      isDay ? "real-folder-day" : "real-folder-night"
-                    } ${item.isGravityAction ? "ring-1 ring-amber-300/35" : ""}`}
-                  >
-                    <div
-                      className={`flex h-13 w-13 sm:h-15 sm:w-15 items-center justify-center rounded-2xl bg-gradient-to-br ${item.accent} border border-white/45 shadow-inner`}
-                    >
-                      <Icon
-                        className={`h-6 w-6 sm:h-7 sm:w-7 ${item.iconColor} drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] ${
-                          item.isGravityAction ? "group-hover:animate-spin" : ""
-                        }`}
-                      />
-                    </div>
-                    <span className="mt-2.5 text-center text-xs font-bold tracking-wide text-white sm:text-sm">
-                      {item.title}
-                    </span>
-                    <span className="mt-0.5 text-center text-[10px] leading-tight text-white/95 sm:text-[11px]">
-                      {item.subtitle}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+              <h2>Projelerim</h2>
+              <ul>
+                {PROJECTS.map((proj, i) => (
+                  <li key={proj.id}>
+                    <button type="button" onClick={() => scrollToProjects(i)}>
+                      {proj.title}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <button type="button" className="btn-cream" onClick={() => scrollToProjects(0)}>
+                Projeleri gez
+              </button>
+            </section>
           </div>
         )}
 
-        <div className="real-dock mx-auto mt-auto flex max-w-full items-center gap-2 overflow-x-auto rounded-3xl px-3 py-2 sm:gap-2.5">
+        {!zenMode && (
+          <div id="tour-folders" className={`desk-tiles ${gravityMode ? "invisible" : ""}`}>
+            {DESKTOP_ITEMS.map((item, idx) => {
+              if (item.id === "projelerim") return null;
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  ref={(el) => {
+                    folderCardRefs.current[idx] = el;
+                  }}
+                  onClick={() => handleDesktopItemClick(item)}
+                  className="desktop-folder-card tile"
+                >
+                  <Icon />
+                  <b>{item.title}</b>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </main>
+
+      {entered && (
+        <World
+          onOpen={openFromWorld}
+          tracks={availableTracks}
+          currentTrack={currentTrack}
+          onSelectTrack={selectFromWorld}
+        />
+      )}
+
+      {entered && !activeFolder && !gravityMode && (
+        <nav className="dock" aria-label="Uygulamalar">
           {DESKTOP_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
               <button
                 key={`dock-${item.id}`}
+                type="button"
                 onClick={() => handleDesktopItemClick(item)}
                 title={item.title}
-                className={`shrink-0 flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br ${item.accent} border border-white/45 transition-transform hover:-translate-y-1.5 hover:scale-110 active:scale-90 cursor-pointer`}
+                aria-label={item.title}
               >
-                <Icon className={`h-5 w-5 ${item.iconColor} drop-shadow-[0_2px_3px_rgba(0,0,0,0.75)]`} />
+                <Icon />
               </button>
             );
           })}
-        </div>
-      </main>
+        </nav>
+      )}
 
       <AnimatePresence>
         {activeFolder && activeTheme && (
@@ -3922,6 +3208,7 @@ export default function App() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             onClick={closeFolder}
+            data-lenis-prevent
             className="fixed inset-0 z-30 flex items-center justify-center bg-black/55 p-0 sm:p-4 md:p-6"
           >
             <motion.div
