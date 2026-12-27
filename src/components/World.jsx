@@ -244,10 +244,12 @@ const World = ({ onOpen, tracks, currentTrack, onSelectTrack }) => {
     const root = rootRef.current;
     const ctx = gsap.context(() => {
       const q = gsap.utils.selector(root);
+      // Telefonda çizimler parmağı gecikmeden takip etsin
+      const follow = window.matchMedia("(pointer: coarse)").matches ? true : 0.6;
       const scrub = (trigger, extra = {}) =>
         gsap.timeline({
           defaults: { ease: "none" },
-          scrollTrigger: { trigger, start: "top top", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true, ...extra },
+          scrollTrigger: { trigger, start: "top top", end: "bottom bottom", scrub: follow, invalidateOnRefresh: true, ...extra },
         });
 
       // 0. Manzaranın içine doğru yürüyüş

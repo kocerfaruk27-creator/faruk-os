@@ -34,6 +34,9 @@ html.kilit { overflow: hidden; }
 .intro-copy { position: relative; grid-column: 1; grid-row: 1; padding-left: clamp(2rem, 9vw, 10rem); max-width: 46rem; }
 .intro-copy h1 { font-size: clamp(2.6rem, 6vw, 5.8rem); font-weight: 700; line-height: .98; letter-spacing: -.03em; }
 .intro-copy p { margin: 1.5rem 0 2rem; max-width: 29rem; font-size: 1.1rem; line-height: 1.6; color: #c9bfa8; }
+.intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.4rem; }
+.intro-quiet { min-height: 44px; color: #c9bfa8; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+.intro-quiet:hover { color: var(--cream); }
 .intro-skip { position: absolute; top: 1rem; right: 1.25rem; padding: .7rem; font-size: .95rem; color: #a59c87; cursor: pointer; }
 .intro-skip:hover { color: var(--cream); }
 
@@ -112,6 +115,20 @@ html.kilit { overflow: hidden; }
 .fortune { background: #f4ead0; color: #35220f; border-radius: 3px; padding: 10px 14px; font-size: .92rem; line-height: 1.4; box-shadow: 0 3px 8px rgba(0,0,0,.4); }
 .fortune-btn { min-height: 40px; border-radius: 5px; font-size: .9rem; font-weight: 600; color: #ffdca6; background: rgba(20,10,4,.55); cursor: pointer; }
 .fortune-btn:hover { background: rgba(20,10,4,.8); }
+
+/* Telefonda "aşağı kaydır" ipucu */
+.scroll-hint { display: none; }
+@media (max-width: 760px) {
+  .scroll-hint {
+    position: fixed; z-index: 15; left: 50%; translate: -50% 0; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 68px);
+    display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 10px; white-space: nowrap;
+    background: var(--cream); color: var(--ink); font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.45);
+    transition: opacity .3s, visibility .3s;
+  }
+  .scroll-hint.is-gone { opacity: 0; visibility: hidden; }
+  .scroll-hint svg { width: 18px; height: 18px; animation: hint-drop 1.6s ease-in-out infinite; }
+}
+@keyframes hint-drop { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(3px); } }
 
 /* ---------- Dünya ---------- */
 .world { position: relative; z-index: 10; color: var(--cream); }
@@ -207,11 +224,25 @@ html.kilit { overflow: hidden; }
   .intro-copy { padding: 1.2rem 1.4rem calc(1.6rem + env(safe-area-inset-bottom)); width: 100%; }
   .intro-copy h1 { font-size: clamp(2.3rem, 11vw, 3.2rem); }
   .intro-copy p { margin: .8rem 0 1.1rem; font-size: 1rem; line-height: 1.5; }
+  .intro-actions { flex-direction: column; }
   .intro-copy .btn-cream { width: 100%; }
 
   .console { grid-template-columns: 1fr; padding: 10px; gap: 10px; }
   .amp-vu { display: none; }
   .desk-projects { padding: 20px; }
+
+  /* İlk ekran: önce projeler ve uygulamalar, plak bir kaydırma aşağıda */
+  .desk-top { display: contents; }
+  .desk-projects { order: 1; }
+  .desk-tiles { order: 2; }
+  #tour-tree-card { order: 3; }
+
+  /* Daha az parmak hareketiyle ilerleyen sahneler */
+  .s-gate { height: 140svh; }
+  .s-sera { height: 250svh; }
+  .s-iot { height: 210svh; }
+  .s-os { height: 180svh; }
+  .s-road { height: 270svh; }
 
   .s-sera .scene-copy { right: 1.25rem; top: 68px; }
   .sera-pan { --h: 50svh; }
@@ -229,4 +260,4 @@ html.kilit { overflow: hidden; }
   .intro-copy p { margin: .6rem 0 1rem; font-size: .95rem; }
   .s-sera .scene-copy p, .scene-copy small { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .tt-arm { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tt-arm { transition: none; } .scroll-hint svg { animation: none; } }

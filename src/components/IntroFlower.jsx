@@ -127,10 +127,10 @@ const IntroFlower = ({ onEnter }) => {
     return () => ctx.revert();
   }, []);
 
-  const enter = () => {
+  const enter = (silent) => {
     if (leaving) return;
     setLeaving(true);
-    onEnter();
+    onEnter(silent);
   };
 
   return (
@@ -168,12 +168,17 @@ const IntroFlower = ({ onEnter }) => {
             ? `${greetingYear} sana ve sevdiklerine sağlık, huzur ve emeğinin karşılığını getirsin. Yeni yılın kutlu olsun, hoş geldin.`
             : "Otomasyon teknikeriyim, İzmir'de yaşıyorum. Çalışma masama hoş geldin."}
         </p>
-        <button type="button" onClick={enter} className="btn-cream">
-          Sisteme geç
-        </button>
+        <div className="intro-actions">
+          <button type="button" onClick={() => enter(false)} className="btn-cream">
+            Sisteme geç
+          </button>
+          <button type="button" onClick={() => enter(true)} className="intro-quiet">
+            Sessiz gir
+          </button>
+        </div>
       </div>
 
-      <button type="button" className="intro-skip" onClick={enter}>
+      <button type="button" className="intro-skip" onClick={() => enter(false)}>
         Atla
       </button>
     </motion.div>

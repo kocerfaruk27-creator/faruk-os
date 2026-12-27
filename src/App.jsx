@@ -1790,6 +1790,17 @@ export default function App() {
     else el.scrollIntoView({ behavior: "smooth" });
   };
 
+  // İpucu ilk kaydırmada kaybolur
+  const [scrolledOnce, setScrolledOnce] = useState(false);
+  useEffect(() => {
+    if (!entered || scrolledOnce) return;
+    const onScroll = () => {
+      if (window.scrollY > 60) setScrolledOnce(true);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [entered, scrolledOnce]);
+
   const getProgress = useCallback(() => {
     const sound = howlRef.current;
     const duration = sound?.duration() || 0;
@@ -1859,7 +1870,7 @@ export default function App() {
     return () => window.removeEventListener("keydown", onGlobalKey);
   }, [activeFolder, islandOpen, spotlightOpen, entered, soundFx, gravityMode]);
 
-  const startMusicSmoothly = () => {
+  const startMusicSmoothly = (from = 0.12, fadeMs = 850) => {
     const sound = howlRef.current;
     if (!sound) return;
     if (fadeTimerRef.current) {
@@ -1876,14 +1887,14 @@ export default function App() {
 
     const id = sound.play();
     soundIdRef.current = id;
-    sound.volume(0.12, id);
+    sound.volume(from, id);
     if (sound.playing(id)) {
-      sound.fade(0.12, 0.35, 850, id);
+      sound.fade(from, 0.35, fadeMs, id);
     } else {
       sound.once(
         "play",
         () => {
-          sound.fade(0.12, 0.35, 850, id);
+          sound.fade(from, 0.35, fadeMs, id);
         },
         id
       );
@@ -1942,14 +1953,26 @@ export default function App() {
     setCurrentTrack(track);
   };
 
-  const handleEnterSystem = () => {
-    playNeedleDrop();
+  const rememberMusic = (on) => {
+    try {
+      window.localStorage.setItem("farukos-muzik", on ? "acik" : "kapali");
+    } catch {}
+  };
+
+  const handleEnterSystem = (silent) => {
     setEntered(true);
-    startMusicSmoothly();
+    let mutedBefore = false;
+    try {
+      mutedBefore = window.localStorage.getItem("farukos-muzik") === "kapali";
+    } catch {}
+    if (silent || mutedBefore) return;
+    playNeedleDrop();
+    startMusicSmoothly(0, 4500);
   };
 
   const toggleMusic = () => {
     playClickSound(soundFx);
+    rememberMusic(!musicPlaying);
     if (musicPlaying) {
       stopMusicSmoothly();
     } else {
@@ -3178,6 +3201,19 @@ export default function App() {
           currentTrack={currentTrack}
           onSelectTrack={selectFromWorld}
         />
+      )}
+
+      {entered && !activeFolder && !gravityMode && !spotlightOpen && (
+        <button
+          type="button"
+          className={`scroll-hint ${scrolledOnce ? "is-gone" : ""}`}
+          onClick={() => window.scrollBy({ top: window.innerHeight * 0.8, behavior: "smooth" })}
+        >
+          Aşağı kaydır
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+            <path d="M12 4v15M5 12l7 7 7-7" />
+          </svg>
+        </button>
       )}
 
       {entered && !activeFolder && !gravityMode && (
