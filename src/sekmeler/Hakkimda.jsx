@@ -15,9 +15,9 @@ const Hakkimda = ({ onOpen }) => (
     </p>
 
     <ol className="hk-yol">
-      {STOPS.map(({ id, name, Art, sky }) => (
+      {STOPS.map(({ id, name, alt }) => (
         <li key={id}>
-          <div className="hk-resim" style={{ background: sky }}><Art /></div>
+          <div className="hk-resim"><img src={`/yol/${id}-m.webp`} alt={alt} width="1500" height="1000" loading="lazy" decoding="async" /></div>
           <div>
             <h4>{name}</h4>
             <p>{METIN[id]}</p>

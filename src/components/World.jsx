@@ -172,58 +172,10 @@ export const Board = () => (
 );
 
 /* ---------- Yolculuk ---------- */
-const Agri = () => (
-  <svg viewBox="0 0 1600 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <path d="M0 620V430L170 370L330 410L560 250L690 120L745 88L800 104L880 190L1010 300L1090 250L1150 226L1220 268L1400 390L1600 350V620Z" fill="#33485a" />
-    <path d="M560 250L690 120L745 88L800 104L880 190L846 206L812 184L786 222L748 178L716 226L676 196L640 244L604 236Z" fill="#eee6d6" />
-    <path d="M1090 250L1150 226L1220 268L1180 272L1152 252L1124 270Z" fill="#eee6d6" />
-    <path d="M0 620V500C220 440 420 500 640 470S1100 430 1600 510V620Z" fill="#1c2b35" />
-    <path d="M0 620V570C400 530 900 590 1600 556V620Z" fill="#111b22" />
-  </svg>
-);
-const Istanbul = () => (
-  <svg viewBox="0 0 1600 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <path d="M0 620V480C300 440 500 470 800 460S1300 430 1600 470V620Z" fill="#5b4a5c" />
-    <g fill="#2d2433">
-      <path d="M560 500V420H600V390C600 330 650 300 700 292V276H704V292C754 300 804 330 804 390V420H844V500Z" />
-      <path d="M536 500V250L542 214L548 250V500ZM856 500V250L862 214L868 250V500ZM500 500V310L505 280L510 310V500ZM892 500V310L897 280L902 310V500Z" />
-      <path d="M960 500V440H1010V410H1050V452H1100V424H1150V500ZM330 500V446H380V420H430V462H480V500ZM0 500V450H60V430H120V470H190V440H250V500Z" />
-    </g>
-    <g stroke="#2d2433" fill="none">
-      <path d="M1180 500V280M1210 500V280M1500 500V280M1530 500V280" strokeWidth="9" />
-      <path d="M1195 286Q1355 520 1515 286M1040 500L1195 286M1515 286L1600 410" strokeWidth="4" />
-      <path d="M1040 484H1600" strokeWidth="9" />
-    </g>
-    <path d="M0 620V500H1600V620Z" fill="#1d1724" />
-    <path d="M90 540H380M520 566H900M1000 536H1300M1240 584H1540M60 596H300" stroke="#8a6a70" strokeWidth="3" opacity=".6" />
-  </svg>
-);
-const Izmir = () => (
-  <svg viewBox="0 0 1600 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <circle cx="1040" cy="400" r="104" fill="#ffd98e" />
-    <path d="M0 620V420C200 360 380 400 560 430S1000 410 1200 380S1480 400 1600 380V620Z" fill="#8e3f2a" />
-    <path d="M0 470H1600V620H0Z" fill="#a8502b" />
-    <path d="M940 492H1140M900 516H1180M960 542H1120M990 566H1090" stroke="#ffd98e" strokeWidth="5" strokeLinecap="round" />
-    <path d="M0 620V560H1600V620Z" fill="#2a120d" />
-    <g fill="#2a120d">
-      <path d="M740 562V530H752V470H758V400H766V340H772V322Q774 300 800 288Q826 300 828 322V340H834V400H842V470H848V530H860V562Z" />
-      <path d="M798 290V262H802V290Z" />
-      <path d="M700 562V520Q716 500 732 520V562ZM868 562V520Q884 500 900 520V562Z" />
-    </g>
-    <circle cx="800" cy="366" r="15" fill="#ffd98e" />
-    {[[250, 1], [420, 0.8], [1330, 0.9], [1480, 1.1]].map(([x, s]) => (
-      <g key={x} transform={`translate(${x} 562) scale(${s})`}>
-        <path d="M-5 0C-3-70 4-130 2-190H9C12-130 6-70 7 0Z" fill="#2a120d" />
-        <path d="M5-190C-20-232-60-226-82-190C-52-206-26-200 5-190C-20-184-52-170-58-134C-36-164-14-172 5-190C10-172 34-160 62-134C58-168 34-184 5-190C34-200 60-204 88-188C68-226 28-232 5-190C2-214 18-238 40-244C12-250-6-222 5-190Z" fill="#2a120d" />
-      </g>
-    ))}
-  </svg>
-);
-
 export const STOPS = [
-  { id: "agri", name: "Ağrı", text: "Aslen Ağrılıyım, memleketim burası.", Art: Agri, sky: "linear-gradient(#0f1d2e,#4f6e86 70%,#c3b49a)" },
-  { id: "istanbul", name: "İstanbul", text: "İstanbul Üniversitesi-Cerrahpaşa, Kontrol ve Otomasyon Teknolojisi.", Art: Istanbul, sky: "linear-gradient(#251f38,#8a5f73 65%,#e0a37e)" },
-  { id: "izmir", name: "İzmir", text: "Bugün buradayım, otomasyon teknikeri olarak çalışıyorum.", Art: Izmir, sky: "linear-gradient(#5d2430,#d2643a 60%,#f4b35f)" },
+  { id: "agri", name: "Ağrı", text: "Aslen Ağrılıyım, memleketim burası.", alt: "Akşam ışığında Ağrı Dağı ve koyun sürüsü", foto: "Daniel Born" },
+  { id: "istanbul", name: "İstanbul", text: "İstanbul Üniversitesi-Cerrahpaşa, Kontrol ve Otomasyon Teknolojisi.", alt: "Gün batımında Süleymaniye Camii ve vapurlar", foto: "Vlad Namashko" },
+  { id: "izmir", name: "İzmir", text: "Bugün buradayım, otomasyon teknikeri olarak çalışıyorum.", alt: "Alsancak sahilinde akşamüstü sarı tramvay", foto: "Elevandos Medya" },
 ];
 
 /* ---------- Film şeridi ---------- */
@@ -356,7 +308,7 @@ const World = ({ onOpen, tracks, currentTrack, onSelectTrack }) => {
         const copy = stop.querySelector(".stop-copy");
         if (i > 0) {
           road.fromTo(stop, { opacity: 0 }, { opacity: 1, duration: 0.12 }, at - 0.1);
-          road.fromTo(art, { yPercent: 45 }, { yPercent: 0, duration: 0.18, ease: "power2.out" }, at - 0.1);
+          road.fromTo(art, { yPercent: 10 }, { yPercent: 0, duration: 0.18, ease: "power2.out" }, at - 0.1);
           road.fromTo(copy, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.12 }, at);
         }
         if (i < stops.length - 1) road.to(copy, { y: -60, opacity: 0, duration: 0.09 }, at + 0.2);
@@ -439,13 +391,19 @@ const World = ({ onOpen, tracks, currentTrack, onSelectTrack }) => {
 
       <section className="s-road">
         <div className="stage">
-          {STOPS.map(({ id, name, text, Art, sky }) => (
-            <div key={id} className="stop" style={{ background: sky }}>
+          {STOPS.map(({ id, name, text, alt, foto }) => (
+            <div key={id} className={`stop is-${id}`}>
               <div className="stop-copy">
                 <h2>{name}</h2>
                 <p>{text}</p>
               </div>
-              <div className="stop-art"><Art /></div>
+              <div className="stop-art">
+                <picture>
+                  <source media="(max-width: 760px)" srcSet={`/yol/${id}-m.webp`} />
+                  <img src={`/yol/${id}.webp`} alt={alt} width="2400" height="1600" loading="lazy" decoding="async" />
+                </picture>
+              </div>
+              <small className="stop-foto">Fotoğraf: {foto}, Unsplash</small>
             </div>
           ))}
         </div>
