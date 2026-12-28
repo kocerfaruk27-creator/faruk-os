@@ -8,7 +8,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import IntroFlower from "./components/IntroFlower";
 import { RecordConsole } from "./components/Turntable";
 import World from "./components/World";
+import ProjeTanitim from "./components/ProjeTanitim";
+import Filmler from "./components/Filmler";
+import usePhone from "./components/usePhone";
 import { PROJECTS } from "./data/projects";
+import { FILMLER } from "./data/filmler";
 import "./components/site.css";
 import {
   Briefcase,
@@ -45,12 +49,13 @@ import {
   Radio,
   Compass,
   Terminal,
-  Heart,
   Shuffle,
   Command,
   Orbit,
   HelpCircle,
   SkipForward,
+  LayoutGrid,
+  X,
 } from "lucide-react";
 
 // Yalnızca açıldıklarında indirilir
@@ -244,6 +249,20 @@ const FOLDERS = [
   },
 ];
 
+// Her uygulamanın kendi rengi
+const TILE_COLORS = {
+  kariyer: "#e79a5e",
+  projelerim: "#8cc07a",
+  muzikler: "#ec7d90",
+  diziler: "#6cc5bd",
+  filmler: "#9db1f5",
+  hakkimda: "#f5b93f",
+  mesaj: "#f1e2bd",
+  kelime: "#c0a5f3",
+  terminal: "#86d592",
+  yercekimi: "#ff9f73",
+};
+
 const DESKTOP_ITEMS = [
   ...FOLDERS,
   {
@@ -284,8 +303,8 @@ const FOLDER_THEMES = {
     headerBg: "rgba(7, 19, 16, 0.78)",
   },
   filmler: {
-    bg: "linear-gradient(145deg, #090c1b 0%, #141833 52%, #0a0d1c 100%)",
-    border: "rgba(129, 140, 248, 0.38)",
+    bg: "#0c1230",
+    border: "rgba(157, 177, 245, 0.3)",
     glow: "radial-gradient(circle at 85% 15%, rgba(99, 102, 241, 0.18), transparent 48%), radial-gradient(circle at 15% 85%, rgba(232, 121, 249, 0.10), transparent 45%)",
     headerBg: "rgba(9, 12, 26, 0.78)",
   },
@@ -639,7 +658,7 @@ const MUSIC_DATA = [
     image: "/images/arctic-monkeys.jpg",
     category: "Yabancı",
     genre: "Indie Rock / Garage Rock",
-    vibe: "Gece araba sürerken veya kahve eşliğinde açılan keskin gitar tonları.",
+    vibe: "Gece kahve yaparken açtığım, gitarı keskin şarkılar.",
     songs: ["Do I Wanna Know?", "505", "R U Mine?", "Fluorescent Adolescent"],
   },
   {
@@ -690,7 +709,7 @@ const SERIES_DATA = [
     image: "/images/jack.jpg",
     tag: "Jack Shephard",
     quote: "Geri dönmek zorundayız, Kate!",
-    note: "Gizem kurgusu, karakter derinliği ve kader-özgür irade çatışmasıyla televizyon tarihinin zirvelerinden.",
+    note: "Bazı sorularım hâlâ cevapsız ama o adadaki insanlara çok alıştım. Jack'in yükü hep üstüne alması tanıdık geliyor.",
     gradient: "from-emerald-950/60 to-slate-900/60",
   },
   {
@@ -698,39 +717,35 @@ const SERIES_DATA = [
     image: "/images/got.jpg",
     tag: "Jon Snow • Gece Nöbeti",
     quote: "İçindeki çocuğu öldür, Jon Snow. Kış neredeyse geldi. Çocuğu öldür ki adam doğsun.",
-    note: "Güç dengeleri, sert politik gerçekçilik ve epik atmosferiyle benzersiz bir evren.",
+    note: "Sevdiğin karaktere bağlanma, ertesi bölüm ölebilir. Son sezona kızgınım ama ilk dört sezonun yeri ayrı.",
     gradient: "from-slate-900/60 to-zinc-900/60",
   },
   {
     title: "Gibi",
     image: "/images/gibi.jpg",
     tag: "Yılmaz • İlkkan • Ersoy",
-    quote: "Senin hiçbir şeyden haberin yok, bu kadar bilgisiz olup bu kadar fikrin olması inanılmaz.",
-    note: "Gündelik hayatın absürtlüğünü sıfır zorlama ile mizaha dönüştüren modern klasik.",
+    note: "Yılmaz'ın en küçük konudan dava çıkarması beni bitiriyor. Moralim bozukken açtığım dizi.",
     gradient: "from-amber-950/60 to-stone-900/60",
   },
   {
     title: "Shōgun",
     image: "/images/shogun.jpg",
     tag: "Lord Toranaga",
-    quote: "Rüzgarı kontrol edemezsin ama yelkenini ona göre ayarlayabilirsin.",
-    note: "Sabır, diplomasi ve feodal Japonya atmosferini kusursuz sinematografiyle birleştiren başyapıt.",
+    note: "Kimse aklından geçeni söylemiyor, sen bakışlardan anlamaya çalışıyorsun. Acele etmemesi en güzel tarafı.",
     gradient: "from-red-950/60 to-neutral-900/60",
   },
   {
     title: "Banshee",
     image: "/images/banshee.jpg",
     tag: "Lucas Hood",
-    quote: "Geçmişin peşini bırakmaz, sadece ne kadar uzağa koşabileceğini test eder.",
-    note: "Yüksek tansiyonlu aksiyon koreografileri ve tavizsiz karakterleriyle saf adrenalin.",
+    note: "Kavga sahneleri gerçekten can yakıyor. Bir bölüm diye açıp üç bölüm izlediğim dizi.",
     gradient: "from-sky-950/60 to-slate-900/60",
   },
   {
     title: "The Penguin",
     image: "/images/penguin.jpg",
     tag: "Oz Cobb",
-    quote: "Kimse sana hak ettiğini vermez, gidip kendin söküp alırsın.",
-    note: "Gotham'ın yeraltı dünyasında geçen karanlık, sert ve oyunculuk dersi niteliğinde bir yükseliş hikayesi.",
+    note: "Colin Farrell'ı makyajın altında tanıyamadım. Oz'a acıdığın an sana neden acımaman gerektiğini gösteriyor.",
     gradient: "from-purple-950/60 to-neutral-950/60",
   },
   {
@@ -738,219 +753,15 @@ const SERIES_DATA = [
     image: "/images/true-detective.jpg",
     tag: "Rust Cohle",
     quote: "Zaman düz bir çemberdir. Yaptığımız ve yapacağımız her şeyi tekrar tekrar yapacağız.",
-    note: "Kasvetli güney gotiği atmosferi ve varoluşsal diyaloglarıyla polisiye türünün zirvesi.",
+    note: "İlk sezon için konuşuyorum: Rust'ın arabadaki lafları günlerce aklımda kaldı.",
     gradient: "from-teal-950/60 to-stone-950/60",
   },
   {
     title: "Moon Knight",
     image: "/images/moonknight.jpg",
     tag: "Marc Spector / Steven Grant",
-    quote: "Karanlıkla savaşmak için bazen kendi içindeki kaosu kabul etmen gerekir.",
-    note: "Psikolojik gerilim ile mitolojik gizemi birleştiren karanlık anlatım.",
+    note: "Klasik kahraman dizisi beklerken adamın kafasının içinde kayboldum. Oscar Isaac tek başına taşıyor.",
     gradient: "from-indigo-950/60 to-slate-950/60",
-  },
-];
-
-const MOVIES_DATA = [
-  {
-    title: "The Lighthouse (2019)",
-    image: "/images/lighthouse.jpg",
-    tag: "Robert Eggers • Psikolojik Korku",
-    quote: "Neden ağzından baklayı çıkardın, Tommy?",
-    note: "35mm siyah-beyaz formatı, klostrofobik deniz feneri atmosferi ve mitolojik delilik sarmalıyla hipnotik bir sinema deneyimi.",
-    gradient: "from-zinc-900/60 to-slate-950/60",
-  },
-  {
-    title: "Drive (2011)",
-    image: "/images/drive.jpg",
-    tag: "Nicolas Winding Refn • Neo-Noir",
-    quote: "Bu şehirde yüz bin tane sokak var. Güzergâhı bilmene gerek yok.",
-    note: "Synthwave müzikleri, neon gece ışıkları ve sessizliğin içindeki ani şiddet patlamalarıyla modern bir neo-noir ikonu.",
-    gradient: "from-fuchsia-950/60 to-slate-950/60",
-  },
-  {
-    title: "The Fall (2006)",
-    image: "/images/the-fall.jpg",
-    tag: "Tarsem Singh • Görsel Şölen",
-    quote: "Ruhumu kurtarmaya mı çalışıyorsun?",
-    note: "Hiç CGI kullanılmadan dünyanın 20'den fazla ülkesinde çekilen, her karesi yağlı boya tablosu gibi duran görsel başyapıt.",
-    gradient: "from-amber-950/60 to-red-950/60",
-  },
-  {
-    title: "Bullet Train (2022)",
-    image: "/images/bullet-train.jpg",
-    tag: "David Leitch • Aksiyon / Kara Mizah",
-    quote: "Hayatta tesadüf diye bir şey yoktur, her şey birbirine bağlıdır.",
-    note: "Hızlı kurgusu, stilize dövüş sahneleri ve keskin diyaloglarıyla baştan sona temposu düşmeyen yüksek enerjili anlatım.",
-    gradient: "from-rose-950/60 to-purple-950/60",
-  },
-  {
-    title: "Project Hail Mary (2026)",
-    image: "/images/project-hail-mary.jpg",
-    tag: "Phil Lord & Christopher Miller • Bilim Kurgu",
-    quote: "Dış hücre zarını nanometre ölçeğinde bir sondayla deldim!",
-    note: "Güneş'in sönmesini engellemek için ışık yılları ötesine gönderilen bir astronotun bilim ve zekayla örülü uzay destanı.",
-    gradient: "from-sky-950/60 to-indigo-950/60",
-  },
-  {
-    title: "Hamnet (2025)",
-    image: "/images/hamnet.jpg",
-    tag: "Chloé Zhao • Tarihi Dram",
-    quote: "Gerisi sessizlik.",
-    note: "William Shakespeare'in oğlunun kaybı ve bu derin yasın ölümsüz Hamlet tragedyasına dönüşümünü şiirsel bir dille işleyen yapım.",
-    gradient: "from-emerald-950/60 to-stone-950/60",
-  },
-  {
-    title: "Gladiator (2000)",
-    image: "/images/gladiator.jpg",
-    tag: "Ridley Scott • Epik Tarih",
-    quote: "Hayatta yaptıklarımız, sonsuzlukta yankılanır.",
-    note: "Hans Zimmer'in unutulmaz müzikleri, Roma arenalarının ihtişamı ve onur mücadelesiyle sinema tarihinin en görkemli epiklerinden.",
-    gradient: "from-amber-950/60 to-neutral-950/60",
-  },
-  {
-    title: "I Swear (2025)",
-    image: "/images/i-swear.jpg",
-    tag: "Kirk Jones • Biyografik Dram",
-    quote: "Kelimeler her zaman izin istemez.",
-    note: "Tourette sendromu aktivisti John Davidson'ın gerçek yaşam öyküsünü mizah ve sarsıcı bir gerçekçilikle beyaz perdeye taşıyan yapım.",
-    gradient: "from-teal-950/60 to-slate-950/60",
-  },
-  {
-    title: "Baby Driver (2017)",
-    image: "/images/baby-driver.jpg",
-    tag: "Edgar Wright • Suç / Müzikal Ritim",
-    quote: "Yavaş mıydı?",
-    note: "Silah seslerinden araba viteslerine kadar her hareketin kulaklıktaki şarkıların ritmine milimetrik senkronlandığı kurgu harikası.",
-    gradient: "from-red-950/60 to-zinc-950/60",
-  },
-  {
-    title: "Jason Bourne (2002–2016)",
-    image: "/images/jason-bourne.jpg",
-    tag: "Paul Greengrass • Casusluk / Gerilim",
-    quote: "Şuna bak. Sana neler feda ettirdiklerine bir bak.",
-    note: "El kamerası tekniği, gerçekçi yakın dövüş koreografileri ve soğuk istihbarat oyunlarıyla modern aksiyon sinemasını değiştiren seri.",
-    gradient: "from-slate-900/60 to-zinc-950/60",
-  },
-  {
-    title: "Memento (2000)",
-    image: "/images/memento.jpg",
-    tag: "Christopher Nolan • Neo-Noir / Gizem",
-    quote: "Kim olduğumuzu kendimize hatırlatmak için hepimizin aynalara ihtiyacı var.",
-    note: "Sondan başa doğru akan ters kronolojik kurgusuyla izleyiciyi de kısa süreli hafıza kaybının içine hapseden dahi işi bulmaca.",
-    gradient: "from-cyan-950/60 to-slate-950/60",
-  },
-  {
-    title: "The Prestige (2006)",
-    image: "/images/prestige.jpg",
-    tag: "Christopher Nolan • Gizem / Gerilim",
-    quote: "Dikkatli bakıyor musun?",
-    note: "Takıntı, fedakarlık ve illüzyon sanatının karanlık bedeli üzerine kurulu; her izleyişte yeni ipuçları yakalatan kusursuz senaryo.",
-    gradient: "from-indigo-950/60 to-zinc-950/60",
-  },
-  {
-    title: "The Truman Show (1998)",
-    image: "/images/truman-show.jpg",
-    tag: "Peter Weir • Satirik Bilim Kurgu",
-    quote: "Olur ya görüşemezsek; iyi günler, iyi akşamlar ve iyi geceler!",
-    note: "Sahte bir mükemmelliğin içinden uyanıp gerçeğin kapısına yürümeyi anlatan, zamanının çok ötesinde bir medya ve özgürlük eleştirisi.",
-    gradient: "from-sky-900/60 to-slate-950/60",
-  },
-  {
-    title: "Pride & Prejudice (2005)",
-    image: "/images/pride-prejudice.jpg",
-    tag: "Joe Wright • Dönem Dramı",
-    quote: "Beni bedenim ve ruhumla büyüledin.",
-    note: "Dario Marianelli'nin piyano tınıları, sisli İngiliz kırları ve tek plan balo sahneleriyle zarafetin sinemadaki karşılığı.",
-    gradient: "from-stone-900/60 to-emerald-950/60",
-  },
-  {
-    title: "The Odyssey (2026)",
-    image: "/images/the-odyssey.jpg",
-    tag: "Christopher Nolan • Mitolojik Epik",
-    quote: "Anlat bana Musa, o binbir türlü çare bilen adamı...",
-    note: "Homeros'un ölümsüz destanını IMAX kameralar ve pratik efektlerle devasa bir sinema ölçeğine taşıyan mitolojik yolculuk.",
-    gradient: "from-blue-950/60 to-slate-950/60",
-  },
-  {
-    title: "Stalker (1979)",
-    image: "/images/stalker.jpg",
-    tag: "Andrei Tarkovsky • Sanat Sineması",
-    quote: "İnsan doğduğunda zayıf ve esnektir; öldüğünde ise katı ve hissizdir.",
-    note: "Yasak 'Bölge'ye yapılan metafizik yolculuk üzerinden inanç, arzu ve insan ruhunun derinliklerini sorgulayan şiirsel başyapıt.",
-    gradient: "from-stone-950/60 to-amber-950/60",
-  },
-  {
-    title: "Oldboy (2003)",
-    image: "/images/oldboy.jpg",
-    tag: "Park Chan-wook • Kore Sineması",
-    quote: "Gül, dünya da seninle gülsün. Ağla, tek başına ağlarsın.",
-    note: "Tek plan çekiçli koridor sahnesi, operatik intikam trajedisi ve sarsıcı finaliyle dünya sinemasının en çarpıcı örneklerinden.",
-    gradient: "from-red-950/60 to-neutral-950/60",
-  },
-  {
-    title: "Mulholland Drive (2001)",
-    image: "/images/mulholland-drive.jpg",
-    tag: "David Lynch • Sürreal Gizem",
-    quote: "Sessizlik.",
-    note: "Hollywood rüyası ile kabus arasındaki sınırı eriten, bilinçaltının mantığıyla işleyen hipnotik ve gizemli başyapıt.",
-    gradient: "from-purple-950/60 to-black/60",
-  },
-  {
-    title: "No Country for Old Men (2007)",
-    image: "/images/no-country.jpg",
-    tag: "Coen Kardeşler • Neo-Western",
-    quote: "Yazı tura atışında şimdiye kadar kaybettiğin en büyük şey neydi?",
-    note: "Neredeyse hiç film müziği kullanmadan saf gerilim yaratan, kader ve kaçınılmazlık üzerine soğukkanlı bir başyapıt.",
-    gradient: "from-amber-950/60 to-zinc-950/60",
-  },
-  {
-    title: "Whiplash (2014)",
-    image: "/images/whiplash.jpg",
-    tag: "Damien Chazelle • Müzik / Psikolojik Dram",
-    quote: "İngilizcede 'aferin' kadar zararlı iki kelime daha yoktur.",
-    note: "Mükemmeliyetçilik takıntısı ve sınırları zorlayan disiplin üzerine kurulu, son 10 dakikası nefes kestiren ritim şöleni.",
-    gradient: "from-yellow-950/60 to-black/60",
-  },
-  {
-    title: "In Bruges (2008)",
-    image: "/images/inbruges.jpg",
-    tag: "Martin McDonagh • Kara Komedi",
-    quote: "Belki de cehennem budur; sonsuza dek Bruges'de kalmak.",
-    note: "Orta Çağ masal şehri Bruges fonunda suç, vicdan ve keskin İrlanda mizahını ustalıkla harmanlayan kült yapım.",
-    gradient: "from-indigo-950/60 to-amber-950/60",
-  },
-  {
-    title: "Good Will Hunting (1997)",
-    image: "/images/good-will-hunting.jpg",
-    tag: "Gus Van Sant • Dram",
-    quote: "Senin suçun değil evlat. Senin suçun değil.",
-    note: "Deha, duygusal duvarlar ve insanın kendi potansiyeliyle yüzleşmesi üzerine yazılmış en samimi senaryolardan biri.",
-    gradient: "from-amber-950/60 to-stone-900/60",
-  },
-  {
-    title: "The Banshees of Inisherin (2022)",
-    image: "/images/banshees.jpg",
-    tag: "Martin McDonagh • Kara Mizah / Dram",
-    quote: "İyi biri olmak, geriye kalan her şeyden daha önemlidir.",
-    note: "Küçük bir İrlanda adasında aniden biten bir dostluk üzerinden yalnızlık, kalıcılık ve inatçılığı işleyen sarsıcı hikaye.",
-    gradient: "from-emerald-950/60 to-slate-900/60",
-  },
-  {
-    title: "Dune: Part Two (2024)",
-    image: "/images/dune.jpg",
-    tag: "Denis Villeneuve • Epik Bilim Kurgu",
-    quote: "Korku akıl katilidir. Korkunun üzerimden ve içimden geçmesine izin vereceğim.",
-    note: "Anıtsal ses tasarımı, çöl sinematografisi ve mesih mitinin karanlık yüzünü işleyen modern bilim kurgu klasiği.",
-    gradient: "from-orange-950/60 to-stone-950/60",
-  },
-  {
-    title: "The Matrix (1999)",
-    image: "/images/matrix.jpg",
-    tag: "Wachowski Kardeşler • Bilim Kurgu",
-    quote: "Yolu bilmekle o yolda yürümek arasında fark vardır.",
-    note: "Felsefi alt metni, cyberpunk estetiği ve görsel efekt devrimiyle sinema tarihini ikiye bölen başyapıt.",
-    gradient: "from-green-950/60 to-black/60",
   },
 ];
 
@@ -1374,6 +1185,7 @@ const HorizontalMediaCarousel = ({ items, accentColor = "emerald" }) => {
               <div className="p-5">
                 <h3 className="text-xl font-bold text-white">{item.title}</h3>
 
+                {item.quote && (
                 <blockquote
                   className={`mt-3 rounded-xl border-l-4 ${
                     accentColor === "emerald" ? "border-emerald-400" : "border-indigo-400"
@@ -1382,6 +1194,7 @@ const HorizontalMediaCarousel = ({ items, accentColor = "emerald" }) => {
                   <Quote className="inline h-3.5 w-3.5 mr-1.5 opacity-75" />
                   "{item.quote}"
                 </blockquote>
+                )}
 
                 <p className="mt-3.5 text-xs sm:text-sm leading-relaxed text-white/95">
                   {item.note}
@@ -1391,204 +1204,6 @@ const HorizontalMediaCarousel = ({ items, accentColor = "emerald" }) => {
           </div>
         ))}
       </div>
-    </div>
-  );
-};
-
-const InstagramMovieFeed = ({ items, soundFx }) => {
-  const [likedMovies, setLikedMovies] = useState(() => {
-    try {
-      const saved = window.localStorage.getItem("farukos-liked-movies");
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
-  const [heartBurst, setHeartBurst] = useState(null);
-  const [copiedQuote, setCopiedQuote] = useState(null);
-  const [activeFilter, setActiveFilter] = useState("Tümü");
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem("farukos-liked-movies", JSON.stringify(likedMovies));
-    } catch {}
-  }, [likedMovies]);
-
-  const toggleLike = (title, forceLike = false) => {
-    playClickSound(soundFx);
-    setLikedMovies((prev) => ({
-      ...prev,
-      [title]: forceLike ? true : !prev[title],
-    }));
-    if (forceLike) {
-      setHeartBurst(title);
-      setTimeout(() => setHeartBurst(null), 650);
-    }
-  };
-
-  const handleCopyQuote = (title, quote) => {
-    playClickSound(soundFx);
-    navigator.clipboard?.writeText(`"${quote}" — ${title}`);
-    setCopiedQuote(title);
-    setTimeout(() => setCopiedQuote(null), 1800);
-  };
-
-  const filterOptions = ["Tümü", "Favorilerim", "Nolan", "Bilim Kurgu", "Gizem / Gerilim"];
-
-  const filteredItems = items.filter((item) => {
-    if (activeFilter === "Tümü") return true;
-    if (activeFilter === "Favorilerim") return !!likedMovies[item.title];
-    if (activeFilter === "Nolan") return item.tag.includes("Christopher Nolan");
-    if (activeFilter === "Bilim Kurgu") return item.tag.includes("Bilim Kurgu");
-    if (activeFilter === "Gizem / Gerilim")
-      return item.tag.includes("Gizem") || item.tag.includes("Gerilim") || item.tag.includes("Korku");
-    return true;
-  });
-
-  return (
-    <div className="mx-auto max-w-xl space-y-5 pb-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1.5">
-          {filterOptions.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => {
-                playClickSound(soundFx);
-                setActiveFilter(cat);
-              }}
-              className={`glass-text rounded-full px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                activeFilter === cat
-                  ? "border border-indigo-300/70 bg-indigo-500/35 text-white shadow"
-                  : "border border-white/25 bg-white/10 text-white/90 hover:bg-white/20"
-              }`}
-            >
-              {cat}
-              {cat === "Favorilerim" && Object.values(likedMovies).filter(Boolean).length > 0 && (
-                <span className="ml-1.5 rounded-full bg-rose-500/85 px-1.5 py-0.2 text-[10px]">
-                  {Object.values(likedMovies).filter(Boolean).length}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-
-        <a
-          href="https://boxd.it/nouvT"
-          target="_blank"
-          rel="noreferrer"
-          className="glass-text inline-flex items-center gap-1.5 rounded-full border border-indigo-300/50 bg-indigo-500/35 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-500/60"
-        >
-          <span>Letterboxd</span>
-          <ExternalLink className="h-3.5 w-3.5" />
-        </a>
-      </div>
-
-      {filteredItems.length === 0 ? (
-        <div className="real-card glass-text rounded-3xl p-8 text-center text-sm text-white">
-          Henüz favorilediğin film yok. Kartlara çift tıklayarak veya kalbe basarak ekleyebilirsin.
-        </div>
-      ) : (
-        filteredItems.map((item, idx) => {
-          const isLiked = !!likedMovies[item.title];
-          return (
-            <article
-              key={item.title}
-              className="real-card glass-text overflow-hidden rounded-3xl text-white transition-all duration-300"
-            >
-              <div className="flex items-center justify-between px-4 py-3 border-b border-white/20">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-indigo-300/55 bg-indigo-500/30 text-xs font-bold text-indigo-100">
-                    {idx + 1}
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="truncate text-sm font-bold text-white">{item.title}</h3>
-                    <p className="truncate text-[11px] text-white/85">{item.tag}</p>
-                  </div>
-                </div>
-                <span className="shrink-0 rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-[10px] font-medium text-white/90">
-                  Arşiv #{idx + 1}
-                </span>
-              </div>
-
-              <div
-                onDoubleClick={() => toggleLike(item.title, true)}
-                className={`relative aspect-[16/10] w-full cursor-pointer select-none overflow-hidden bg-gradient-to-br ${item.gradient}`}
-                title="Beğenmek için çift tıkla"
-              >
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  loading="lazy"
-                  onError={(e) => (e.currentTarget.style.display = "none")}
-                  className="h-full w-full object-cover object-center transition-transform duration-500 hover:scale-[1.02]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-
-                <AnimatePresence>
-                  {heartBurst === item.title && (
-                    <motion.div
-                      initial={{ scale: 0.3, opacity: 0 }}
-                      animate={{ scale: 1.2, opacity: 1 }}
-                      exit={{ scale: 1.5, opacity: 0 }}
-                      transition={{ duration: 0.45 }}
-                      className="pointer-events-none absolute inset-0 flex items-center justify-center"
-                    >
-                      <Heart className="h-20 w-20 fill-rose-500 text-rose-400 drop-shadow-2xl" />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-
-              <div className="flex items-center justify-between px-4 pt-3 pb-1">
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={() => toggleLike(item.title)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold transition hover:bg-white/20 cursor-pointer"
-                  >
-                    <Heart
-                      className={`h-4 w-4 transition ${
-                        isLiked ? "fill-rose-500 text-rose-500 scale-110" : "text-white"
-                      }`}
-                    />
-                    <span>{isLiked ? "Beğenildi" : "Beğen"}</span>
-                  </button>
-
-                  <button
-                    onClick={() => handleCopyQuote(item.title, item.quote)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white/20 cursor-pointer"
-                  >
-                    {copiedQuote === item.title ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-emerald-300" />
-                        <span className="text-emerald-200">Replik Kopyalandı</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" />
-                        <span>Repliği Kopyala</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                <span className="text-[10px] text-white/80">Beğenmek için çift tıkla</span>
-              </div>
-
-              <div className="px-4 pb-4 pt-2 space-y-2.5">
-                <blockquote className="rounded-xl border-l-4 border-indigo-400 border border-white/20 bg-black/30 px-3 py-2 text-xs sm:text-sm italic text-white">
-                  <Quote className="inline h-3.5 w-3.5 mr-1.5 opacity-75" />
-                  "{item.quote}"
-                </blockquote>
-
-                <p className="text-xs sm:text-sm leading-relaxed text-white">
-                  <span className="font-bold text-white mr-1.5">farukkocer</span>
-                  {item.note}
-                </p>
-              </div>
-            </article>
-          );
-        })
-      )}
     </div>
   );
 };
@@ -1789,6 +1404,27 @@ export default function App() {
     if (pageLenisRef.current) pageLenisRef.current.scrollTo(el, { duration: 2 });
     else el.scrollIntoView({ behavior: "smooth" });
   };
+
+  // Telefonda önce proje tanıtımı oynar, sonra "Aşağı kaydır" çıkar
+  const phone = usePhone();
+  const [adDone, setAdDone] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const before = document.activeElement;
+    menuRef.current?.focus();
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      before?.focus?.({ preventScroll: true });
+    };
+  }, [menuOpen]);
 
   // İpucu ilk kaydırmada kaybolur
   const [scrolledOnce, setScrolledOnce] = useState(false);
@@ -2098,7 +1734,7 @@ export default function App() {
     playClickSound(soundFx);
     const isMovie = Math.random() > 0.45;
     if (isMovie) {
-      const m = MOVIES_DATA[Math.floor(Math.random() * MOVIES_DATA.length)];
+      const m = FILMLER[Math.floor(Math.random() * FILMLER.length)];
       setRandomPick({ type: "Film Önerisi", title: m.title, detail: m.tag, folderId: "filmler" });
     } else {
       const a = MUSIC_DATA[Math.floor(Math.random() * MUSIC_DATA.length)];
@@ -2203,7 +1839,7 @@ export default function App() {
       }
     });
 
-    MOVIES_DATA.forEach((m) => {
+    FILMLER.forEach((m) => {
       if (
         m.title.toLocaleLowerCase("tr-TR").includes(q) ||
         m.tag.toLocaleLowerCase("tr-TR").includes(q)
@@ -2276,7 +1912,7 @@ export default function App() {
                     <Cpu className="h-3.5 w-3.5" /> Otomasyon Teknikeri
                   </span>
                   <h3 className="mt-3 text-2xl font-bold text-white">
-                    Endüstriyel Otomasyon & Akıllı Tarım Teknolojileri
+                    Sera otomasyonu, PLC ve SCADA
                   </h3>
                   <p className="mt-1 text-sm text-white/90">
                     Vegevital Tarım A.Ş. • İstanbul Üniversitesi-Cerrahpaşa Mezunu
@@ -2295,14 +1931,12 @@ export default function App() {
 
               <p className="mt-5 text-sm sm:text-base leading-relaxed text-white">
                 İstanbul Üniversitesi-Cerrahpaşa <strong>Kontrol ve Otomasyon Teknolojisi</strong> mezunuyum.
-                Şu anda <strong>Vegevital Tarım A.Ş.</strong> bünyesinde Otomasyon Teknikeri olarak akıllı sera
-                sistemleri, iklimlendirme ve sulama otomasyonu, SCADA kontrol yazılımları, saha sensör izleme ve
-                CO₂ iklim kontrol ünitelerinin yönetimi üzerine çalışıyorum.
+                Şu anda <strong>Vegevital Tarım A.Ş.</strong>'de otomasyon teknikeriyim. Seraların iklimlendirme ve sulama
+                otomasyonu, SCADA ekranları, sensörleri ve CO₂ üniteleriyle ilgileniyorum.
               </p>
               <p className="mt-3 text-sm sm:text-base leading-relaxed text-white/95">
-                Üniversite eğitimim ve <strong>Yılmaz Redüktör</strong> stajım sırasında edindiğim PLC programlama
-                (TIA Portal), AC motor sürücüleri (VFD/İnvertör) ve güç elektroniği tecrübemi, tarım teknolojileri
-                ile endüstriyel otomasyonun kesişim noktasında sahaya uyguluyorum.
+                Üniversitede ve <strong>Yılmaz Redüktör</strong>'deki stajımda PLC programlama (TIA Portal), motor sürücüleri (VFD) ve güç
+                elektroniğiyle çalıştım. Orada öğrendiklerimi bugün serada kullanıyorum.
               </p>
             </div>
 
@@ -2347,7 +1981,7 @@ export default function App() {
               </div>
               <h4 className="mt-1 text-lg font-bold">Otomasyon Teknikeri — Vegevital Tarım A.Ş.</h4>
               <p className="mt-2 text-sm text-white/95">
-                Modern sera tesislerinde iklimlendirme, sulama otomasyonu, SCADA kontrol sistemleri, CO₂ üniteleri ve saha sensör ağlarının kesintisiz yönetimi.
+                Seraların iklimlendirme ve sulama otomasyonu, SCADA sistemleri, CO₂ üniteleri ve saha sensörleri.
               </p>
             </div>
 
@@ -2606,7 +2240,7 @@ export default function App() {
     }
 
     if (activeFolder.id === "filmler") {
-      return <InstagramMovieFeed items={MOVIES_DATA} soundFx={soundFx} />;
+      return <Filmler />;
     }
 
     if (activeFolder.id === "hakkimda") {
@@ -2628,10 +2262,10 @@ export default function App() {
 
             <h3 className="mt-4 text-2xl font-bold">Merhaba, ben Muhammed Faruk Köçer.</h3>
             <p className="mt-3 text-sm sm:text-base leading-relaxed text-white">
-              21 yaşındayım, aslen Ağrılıyım. İstanbul Üniversitesi-Cerrahpaşa Kontrol ve Otomasyon Teknolojisi bölümünden mezun olduktan sonra iş sebebiyle İzmir'e yerleştim. Şu an modern sera tesislerinde otomasyon teknikeri olarak çalışıyorum.
+              21 yaşındayım, aslen Ağrılıyım. İstanbul Üniversitesi-Cerrahpaşa'da Kontrol ve Otomasyon Teknolojisi okudum, iş için İzmir'e geldim. Şimdi Vegevital Tarım'da otomasyon teknikeriyim: seranın iklimi, sulaması ve CO₂'si benim işim.
             </p>
             <p className="mt-3 text-sm sm:text-base leading-relaxed text-white/95">
-              İşim gereği gün içinde PLC, SCADA ve saha kontrol sistemleriyle ilgileniyorum. Boş zamanlarımda ise müzik dinlemeyi, iyi filmler ve diziler izlemeyi, spor yapmayı ve Galatasaray maçlarını takip etmeyi seviyorum. Bu siteyi de hem öğrendiklerimi biriktirmek hem de sevdiğim şeyleri tek bir yerde toplamak için kurdum.
+              Gündüzleri PLC ve SCADA ile uğraşıyorum. İş bitince müzik, film, dizi ve spor var, bir de Galatasaray maçları. Bu siteyi öğrendiklerimi denemek ve sevdiğim şeyleri tek yerde toplamak için yaptım. Gezerken bir şey hoşuna giderse ya da bir önerin varsa Mesaj Bırak kısmından yaz.
             </p>
           </div>
 
@@ -2640,21 +2274,21 @@ export default function App() {
               <span className="text-xs font-semibold text-amber-300">Memleket & Şehir</span>
               <h4 className="mt-1 font-bold">Ağrı & İzmir</h4>
               <p className="mt-1 text-xs text-white/90">
-                Memleketim Ağrı, üniversite yıllarım İstanbul'da geçti; şimdi ise hayatıma İzmir'de devam ediyorum.
+                Memleketim Ağrı. Üniversiteyi İstanbul'da okudum, şimdi İzmir'deyim.
               </p>
             </div>
             <div className="real-card glass-text rounded-2xl p-4 text-white">
               <span className="text-xs font-semibold text-amber-300">Takım</span>
               <h4 className="mt-1 font-bold">Galatasaray</h4>
               <p className="mt-1 text-xs text-white/90">
-                Çocukluktan gelen sarı-kırmızı tutkusu; maç günleri benim için ayrı bir keyif.
+                Çocukluktan beri Galatasaraylıyım. Maç günü başka plan yapmam.
               </p>
             </div>
             <div className="real-card glass-text rounded-2xl p-4 text-white">
               <span className="text-xs font-semibold text-sky-300">Hedef</span>
               <h4 className="mt-1 font-bold">Kendi Sistemlerimi Kurmak</h4>
               <p className="mt-1 text-xs text-white/90">
-                Otomasyon ve yazılım tarafında sahada tecrübe kazanıp ileride kendi projelerimi hayata geçirmek.
+                Sahada öğrendiklerimi yazılımla birleştirip kendi otomasyon sistemlerimi kurmak. İlk adımı EC/pH ünitesi.
               </p>
             </div>
           </div>
@@ -3147,6 +2781,17 @@ export default function App() {
               availableCount={availableTracks.length}
             />
 
+            {phone ? (
+              <ProjeTanitim
+                active={entered}
+                hidden={gravityMode}
+                onDone={() => setAdDone(true)}
+                onOpen={() => scrollToProjects(0)}
+                sectionRef={(el) => {
+                  folderCardRefs.current[1] = el;
+                }}
+              />
+            ) : (
             <section
               ref={(el) => {
                 folderCardRefs.current[1] = el;
@@ -3167,6 +2812,7 @@ export default function App() {
                 Projeleri gez
               </button>
             </section>
+            )}
           </div>
         )}
 
@@ -3184,6 +2830,7 @@ export default function App() {
                   }}
                   onClick={() => handleDesktopItemClick(item)}
                   className="desktop-folder-card tile"
+                  style={{ "--c": TILE_COLORS[item.id] }}
                 >
                   <Icon />
                   <b>{item.title}</b>
@@ -3206,7 +2853,7 @@ export default function App() {
       {entered && !activeFolder && !gravityMode && !spotlightOpen && (
         <button
           type="button"
-          className={`scroll-hint ${scrolledOnce ? "is-gone" : ""}`}
+          className={`scroll-hint ${scrolledOnce || !adDone ? "is-gone" : ""}`}
           onClick={() => window.scrollBy({ top: window.innerHeight * 0.8, behavior: "smooth" })}
         >
           Aşağı kaydır
@@ -3216,7 +2863,64 @@ export default function App() {
         </button>
       )}
 
-      {entered && !activeFolder && !gravityMode && (
+      {phone && entered && !activeFolder && !gravityMode && (
+        <nav className="dock dock-tel" aria-label="Ana menü">
+          {[
+            ["projelerim", "Projeler", () => scrollToProjects(0)],
+            ["muzikler", "Müzik"],
+            ["filmler", "Filmler"],
+            ["hakkimda", "Hakkımda"],
+          ].map(([id, ad, git]) => {
+            const item = DESKTOP_ITEMS.find((d) => d.id === id);
+            const Icon = item.icon;
+            return (
+              <button key={id} type="button" style={{ "--c": TILE_COLORS[id] }} onClick={git || (() => handleDesktopItemClick(item))}>
+                <Icon />
+                {ad}
+              </button>
+            );
+          })}
+          <button type="button" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
+            <LayoutGrid />
+            Menü
+          </button>
+        </nav>
+      )}
+
+      {phone && menuOpen && (
+        <div className="menu-perde" onClick={(e) => e.target === e.currentTarget && setMenuOpen(false)}>
+          <div className="menu-kutu" role="dialog" aria-modal="true" aria-label="Menü" tabIndex={-1} ref={menuRef}>
+            <div className="menu-bas">
+              <h2>Menü</h2>
+              <button type="button" aria-label="Menüyü kapat" onClick={() => setMenuOpen(false)}>
+                <X />
+              </button>
+            </div>
+            <div className="menu-izgara">
+              {DESKTOP_ITEMS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="tile"
+                    style={{ "--c": TILE_COLORS[item.id] }}
+                    onClick={() => {
+                      setMenuOpen(false);
+                      handleDesktopItemClick(item);
+                    }}
+                  >
+                    <Icon />
+                    <b>{item.title}</b>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!phone && entered && !activeFolder && !gravityMode && (
         <nav className="dock" aria-label="Uygulamalar">
           {DESKTOP_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -3259,7 +2963,7 @@ export default function App() {
               }}
               className="real-window relative flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden border text-white sm:h-[min(92dvh,900px)] sm:rounded-3xl"
             >
-              <FolderThemeBackdrop folderId={activeFolder.id} />
+              {activeFolder.id !== "filmler" && <FolderThemeBackdrop folderId={activeFolder.id} />}
 
               <div
                 style={{ backgroundColor: activeTheme.headerBg }}

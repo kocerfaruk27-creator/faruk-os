@@ -4,6 +4,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PROJECTS } from "../data/projects";
 import { Vinyl } from "./Turntable";
 import TersLale from "./TersLale";
+import SeraDikey from "./SeraDikey";
+import usePhone from "./usePhone";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -239,6 +241,7 @@ const Strip = ({ items, className }) => (
 const World = ({ onOpen, tracks, currentTrack, onSelectTrack }) => {
   const rootRef = useRef(null);
   const discRef = useRef(null);
+  const phone = usePhone();
 
   useEffect(() => {
     const root = rootRef.current;
@@ -266,7 +269,7 @@ const World = ({ onOpen, tracks, currentTrack, onSelectTrack }) => {
       const tr = (n) => n.toFixed(1).replace(".", ",");
       gsap.set(q(".water"), { strokeDasharray: "1000 1000", strokeDashoffset: 1000 });
       gsap.set(q(".tank-fill, .mix-fill, .plant"), { transformOrigin: "50% 100%" });
-      gsap.set(q(".fruit, .impeller, .mixer"), { transformOrigin: "50% 50%" });
+      gsap.set(q(".fruit, .impeller, .mixer, .valve-bar"), { transformOrigin: "50% 50%" });
       // Başlangıç halleri: sahne gelmeden bitmiş görünmesinler
       gsap.set(q(".plant"), { scaleY: 0.12, scaleX: 0.4 });
       gsap.set(q(".fruit, .node"), { scale: 0 });
@@ -274,17 +277,40 @@ const World = ({ onOpen, tracks, currentTrack, onSelectTrack }) => {
       gsap.set(q(".sensor-led"), { fill: "#4a3a28" });
       gsap.set(q(".gate-line"), { opacity: 0 });
       gsap.set(q(".stop:not(:first-child)"), { opacity: 0 });
-      scrub(q(".s-sera")[0])
+      const yazDeger = () => {
+        ec.textContent = tr(val.ec);
+        ph.textContent = tr(val.ph);
+      };
+      if (phone) {
+        // y: çizimdeki yükseklik. Her olay, o yükseklik ekranın üçte ikisine gelince olur
+        const at = (y) => y / 1470;
+        const arasi = (a, b) => ({ duration: at(b) - at(a) });
+        const su = [[640, 1000], [770, 920], [800, 815], [1040, 618], [1130, 407], [1370, 210], [1470, 0]];
+        gsap.set(q(".gubre"), { strokeDasharray: "1000 1000", strokeDashoffset: 1000 });
+        const tl = scrub(q(".sera-dikey")[0], { start: "top 66%", end: "bottom 80%" })
+          .to(q(".valve-bar"), { rotation: 90, stagger: 0.01, ...arasi(90, 140) }, at(90))
+          .fromTo(q(".tank-fill"), { scaleY: 1 }, { scaleY: 0.45, ...arasi(110, 620) }, at(110))
+          .to(q(".gubre"), { strokeDashoffset: 0, ...arasi(170, 430) }, at(170))
+          .fromTo(q(".mix-fill"), { scaleY: 0.15 }, { scaleY: 1, ...arasi(430, 640) }, at(430))
+          .to(val, { ec: 2.4, ph: 5.8, onUpdate: yazDeger, ...arasi(330, 640) }, at(330))
+          .to(q(".panel-led"), { fill: "#4fae5f", stagger: 0.03, duration: 0.01 }, at(350))
+          .to(q(".mixer"), { scaleX: -1, repeat: 5, yoyo: true, duration: 0.03 }, at(430))
+          .to(q(".impeller"), { rotation: 1400, ...arasi(600, 1470) }, at(600));
+        su.slice(1).forEach(([y, off], i) => tl.to(q(".water"), { strokeDashoffset: off, ...arasi(su[i][0], y) }, at(su[i][0])));
+        [0, 1].forEach((sira) => {
+          const bitkiler = q(".plant").slice(sira * 4, sira * 4 + 4);
+          const y = sira ? 1300 : 1010;
+          tl.to(bitkiler, { scaleY: 1, scaleX: 1, stagger: 0.012, duration: 0.07 }, at(y));
+          bitkiler.forEach((b, i) => tl.to(b.querySelectorAll(".fruit"), { scale: 1, stagger: 0.006, duration: 0.02 }, at(y) + 0.045 + i * 0.008));
+        });
+      } else scrub(q(".s-sera")[0])
         .fromTo(pan, { x: 0 }, { x: () => Math.min(0, window.innerWidth - pan.offsetWidth), duration: 0.8 }, 0.1)
         .fromTo(q(".tank-fill"), { scaleY: 1 }, { scaleY: 0.45, stagger: 0.03, duration: 0.4 }, 0)
         .fromTo(q(".mix-fill"), { scaleY: 0.15 }, { scaleY: 1, duration: 0.35 }, 0.05)
         .to(q(".water"), { strokeDashoffset: 0, duration: 0.85 }, 0)
         .to(val, {
           ec: 2.4, ph: 5.8, duration: 0.35,
-          onUpdate: () => {
-            ec.textContent = tr(val.ec);
-            ph.textContent = tr(val.ph);
-          },
+          onUpdate: yazDeger,
         }, 0.05)
         .fromTo(q(".panel-led"), { fill: "#4a4636" }, { fill: "#4fae5f", stagger: 0.08, duration: 0.02 }, 0.12)
         .to(q(".impeller"), { rotation: 1800, duration: 1 }, 0)
@@ -356,7 +382,7 @@ const World = ({ onOpen, tracks, currentTrack, onSelectTrack }) => {
     }, root);
 
     return () => ctx.revert();
-  }, []);
+  }, [phone]);
 
   const picks = tracks.slice(0, 7);
 
@@ -372,12 +398,19 @@ const World = ({ onOpen, tracks, currentTrack, onSelectTrack }) => {
         </div>
       </section>
 
-      <section className="s-sera" id="sahne-projeler">
-        <div className="stage">
+      {phone ? (
+        <section key="dikey" className="s-sera is-dikey" id="sahne-projeler">
           <SceneCopy project={SERA} onOpen={onOpen} note="Çizim temsilidir." />
-          <div className="sera-pan"><Greenhouse /></div>
-        </div>
-      </section>
+          <SeraDikey />
+        </section>
+      ) : (
+        <section key="yatay" className="s-sera" id="sahne-projeler">
+          <div className="stage">
+            <SceneCopy project={SERA} onOpen={onOpen} note="Çizim temsilidir." />
+            <div className="sera-pan"><Greenhouse /></div>
+          </div>
+        </section>
+      )}
 
       <section className="s-iot">
         <div className="stage split">
