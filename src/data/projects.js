@@ -3,7 +3,7 @@
 export const PROJECTS = [
   {
     id: "sera",
-    title: "Sera Sulama & EC/pH Kontrol Ünitesi",
+    title: "EC/pH Dozaj ve Sulama Otomasyonu",
     desc: "PLC tabanlı otomatik dozajlama ve vana kontrol mimarisi.",
     status: "Tasarım ve test aşamasında",
     parts: [],

@@ -60,7 +60,7 @@ const Tank = ({ x, name, color }) => (
 
 const PIPE = "M136 550H690M910 550H1010M1078 550H2520";
 
-const Greenhouse = () => (
+export const Greenhouse = ({ ecText = "0,0", phText = "7,5" }) => (
   <svg viewBox="0 0 2600 640" fill="none" aria-hidden="true">
     <rect y="550" width="2600" height="90" fill="#0a1812" />
 
@@ -94,9 +94,9 @@ const Greenhouse = () => (
     <rect x="690" y="70" width="230" height="168" rx="10" fill="#d9d2bd" />
     <rect x="706" y="86" width="136" height="96" rx="5" fill="#12251f" />
     <text x="718" y="118" fontSize="22" fontWeight="600" fill="#a9d8b8">EC</text>
-    <text className="ec-value" x="830" y="118" textAnchor="end" fontSize="24" fontWeight="700" fill="#f4ecd2">0,0</text>
+    <text className="ec-value" x="830" y="118" textAnchor="end" fontSize="24" fontWeight="700" fill="#f4ecd2">{ecText}</text>
     <text x="718" y="162" fontSize="22" fontWeight="600" fill="#a9d8b8">pH</text>
-    <text className="ph-value" x="830" y="162" textAnchor="end" fontSize="24" fontWeight="700" fill="#f4ecd2">7,5</text>
+    <text className="ph-value" x="830" y="162" textAnchor="end" fontSize="24" fontWeight="700" fill="#f4ecd2">{phText}</text>
     {[104, 134, 164].map((y) => (
       <circle key={y} className="panel-led" cx="880" cy={y} r="9" fill="#3f8a4c" />
     ))}
@@ -125,7 +125,7 @@ const NODES = [
 ];
 const PINS = Array.from({ length: 12 }, (_, i) => 258 + i * 21);
 
-const Board = () => (
+export const Board = () => (
   <svg viewBox="0 0 900 740" fill="none" aria-hidden="true">
     <g className="iot-camera">
       {NODES.map((n) => (
@@ -220,10 +220,10 @@ const Izmir = () => (
   </svg>
 );
 
-const STOPS = [
+export const STOPS = [
   { id: "agri", name: "Ağrı", text: "Aslen Ağrılıyım, memleketim burası.", Art: Agri, sky: "linear-gradient(#0f1d2e,#4f6e86 70%,#c3b49a)" },
   { id: "istanbul", name: "İstanbul", text: "İstanbul Üniversitesi-Cerrahpaşa, Kontrol ve Otomasyon Teknolojisi.", Art: Istanbul, sky: "linear-gradient(#251f38,#8a5f73 65%,#e0a37e)" },
-  { id: "izmir", name: "İzmir", text: "Bugün buradayım. Vegevital Tarım'da otomasyon teknikeri olarak çalışıyorum.", Art: Izmir, sky: "linear-gradient(#5d2430,#d2643a 60%,#f4b35f)" },
+  { id: "izmir", name: "İzmir", text: "Bugün buradayım, otomasyon teknikeri olarak çalışıyorum.", Art: Izmir, sky: "linear-gradient(#5d2430,#d2643a 60%,#f4b35f)" },
 ];
 
 /* ---------- Film şeridi ---------- */
@@ -392,7 +392,7 @@ const World = ({ onOpen, tracks, currentTrack, onSelectTrack }) => {
         <div className="stage">
           <div className="gate-shade" />
           <h2>
-            <span className="gate-line">Gündüzleri sera otomasyonu,</span>
+            <span className="gate-line">Gündüzleri otomasyon,</span>
             <span className="gate-line">akşamları plak ve film.</span>
           </h2>
         </div>

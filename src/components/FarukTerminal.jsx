@@ -81,7 +81,7 @@ const FarukTerminal = ({ onOpenFolderById, onActivateGravity }) => {
         term.writeln("\r\n\x1b[1;32mMuhammed Faruk Köçer\x1b[0m");
         term.writeln("• Otomasyon Teknikeri @ Vegevital Tarım A.Ş. (İzmir)");
         term.writeln("• İÜC Kontrol ve Otomasyon Teknolojisi Mezunu");
-        term.writeln("• Uzmanlık: PLC (TIA Portal), SCADA, VFD Sürücüler, Akıllı Sera");
+        term.writeln("• Uzmanlık: PLC (TIA Portal), SCADA, AC motor sürücüleri, Modbus RTU");
       } else if (cmd === "kariyer") {
         term.writeln("\r\nKariyer penceresi açılıyor...");
         setTimeout(() => onOpenRef.current?.("kariyer"), 350);
@@ -153,16 +153,16 @@ const FarukTerminal = ({ onOpenFolderById, onActivateGravity }) => {
   }, []);
 
   return (
-    <div className="mx-auto flex h-full max-w-3xl flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-lime-200/90">
-        <span>İpucu: Komut yaz ya da yandaki hazır komutlara dokun.</span>
-        <div className="flex gap-1.5">
+    <div className="mx-auto flex h-full max-w-4xl flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-base text-lime-200">
+        <span>Komut yaz ya da birine dokun.</span>
+        <div className="flex flex-wrap gap-2">
           {["help", "whoami", "gravity", "matrix"].map((c) => (
             <button
               key={c}
               type="button"
               onClick={() => runRef.current?.(c)}
-              className="rounded-md border border-lime-400/35 bg-lime-400/10 px-3 py-2 font-mono text-[11px] cursor-pointer"
+              className="rounded-md border border-lime-400/35 bg-lime-400/10 min-h-11 px-4 font-mono text-sm cursor-pointer"
             >
               {c}
             </button>

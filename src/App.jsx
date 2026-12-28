@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import confetti from "canvas-confetti";
 import { Howl } from "howler";
 import Lenis from "lenis";
 import gsap from "gsap";
@@ -10,6 +9,15 @@ import { RecordConsole } from "./components/Turntable";
 import World from "./components/World";
 import ProjeTanitim from "./components/ProjeTanitim";
 import Filmler from "./components/Filmler";
+import Kariyer from "./sekmeler/Kariyer";
+import Projeler from "./sekmeler/Projeler";
+import Muzik from "./sekmeler/Muzik";
+import Diziler from "./sekmeler/Diziler";
+import Hakkimda from "./sekmeler/Hakkimda";
+import Mesaj from "./sekmeler/Mesaj";
+import Kelime from "./sekmeler/Kelime";
+import { MUZIK } from "./data/muzik";
+import { DIZILER } from "./data/diziler";
 import usePhone from "./components/usePhone";
 import { PROJECTS } from "./data/projects";
 import { FILMLER } from "./data/filmler";
@@ -25,26 +33,12 @@ import {
   ArrowLeft,
   Wifi,
   Battery,
-  ExternalLink,
-  Cpu,
-  Sprout,
-  GraduationCap,
-  MapPin,
-  Trophy,
   Volume2,
   VolumeX,
-  Send,
-  ChevronLeft,
-  ChevronRight,
-  Quote,
-  CheckCircle2,
   Snowflake,
   Gamepad2,
   Sun,
   Moon,
-  Mail,
-  Copy,
-  Check,
   Search,
   Radio,
   Compass,
@@ -173,12 +167,12 @@ const FOLDERS = [
     icon: Briefcase,
     accent: "from-amber-400/20 to-orange-500/5",
     iconColor: "text-amber-300",
-    tabs: ["Genel Bakış", "Deneyim & Eğitim", "Teknik Yetkinlikler"],
+    tabs: ["Genel Bakış"],
   },
   {
     id: "projelerim",
     title: "Projelerim",
-    subtitle: "Sera, IoT, Faruk OS",
+    subtitle: "EC/pH, IoT, Faruk OS",
     icon: DraftingCompass,
     accent: "from-cyan-400/20 to-blue-500/5",
     iconColor: "text-cyan-300",
@@ -277,493 +271,19 @@ const DESKTOP_ITEMS = [
   },
 ];
 
+// Her sekmenin kendi rengi
 const FOLDER_THEMES = {
-  kariyer: {
-    bg: "linear-gradient(145deg, #0b1118 0%, #19150d 52%, #0c131c 100%)",
-    border: "rgba(251, 191, 36, 0.38)",
-    glow: "radial-gradient(circle at 84% 16%, rgba(245, 158, 11, 0.17), transparent 48%), radial-gradient(circle at 16% 84%, rgba(56, 189, 248, 0.11), transparent 45%)",
-    headerBg: "rgba(10, 14, 20, 0.78)",
-  },
-  projelerim: {
-    bg: "linear-gradient(145deg, #07131a 0%, #0b202b 52%, #08151e 100%)",
-    border: "rgba(34, 211, 238, 0.38)",
-    glow: "radial-gradient(circle at 82% 18%, rgba(34, 211, 238, 0.17), transparent 48%), radial-gradient(circle at 18% 82%, rgba(59, 130, 246, 0.12), transparent 45%)",
-    headerBg: "rgba(7, 17, 24, 0.78)",
-  },
-  muzikler: {
-    bg: "linear-gradient(145deg, #170910 0%, #260e1a 52%, #130912 100%)",
-    border: "rgba(251, 113, 133, 0.38)",
-    glow: "radial-gradient(circle at 85% 15%, rgba(244, 63, 94, 0.18), transparent 48%), radial-gradient(circle at 15% 85%, rgba(251, 191, 36, 0.10), transparent 45%)",
-    headerBg: "rgba(20, 8, 15, 0.78)",
-  },
-  diziler: {
-    bg: "linear-gradient(145deg, #071512 0%, #0d241d 52%, #081613 100%)",
-    border: "rgba(52, 211, 153, 0.38)",
-    glow: "radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.17), transparent 48%), radial-gradient(circle at 15% 85%, rgba(20, 184, 166, 0.11), transparent 45%)",
-    headerBg: "rgba(7, 19, 16, 0.78)",
-  },
-  filmler: {
-    bg: "#0c1230",
-    border: "rgba(157, 177, 245, 0.3)",
-    glow: "radial-gradient(circle at 85% 15%, rgba(99, 102, 241, 0.18), transparent 48%), radial-gradient(circle at 15% 85%, rgba(232, 121, 249, 0.10), transparent 45%)",
-    headerBg: "rgba(9, 12, 26, 0.78)",
-  },
-  hakkimda: {
-    bg: "linear-gradient(145deg, #190b0d 0%, #23170b 52%, #140c10 100%)",
-    border: "rgba(251, 191, 36, 0.38)",
-    glow: "radial-gradient(circle at 85% 15%, rgba(239, 68, 68, 0.17), transparent 48%), radial-gradient(circle at 15% 85%, rgba(245, 158, 11, 0.14), transparent 45%)",
-    headerBg: "rgba(22, 10, 12, 0.78)",
-  },
-  mesaj: {
-    bg: "linear-gradient(145deg, #08121d 0%, #0f2033 52%, #09131f 100%)",
-    border: "rgba(56, 189, 248, 0.38)",
-    glow: "radial-gradient(circle at 85% 15%, rgba(14, 165, 233, 0.17), transparent 48%), radial-gradient(circle at 15% 85%, rgba(99, 102, 241, 0.11), transparent 45%)",
-    headerBg: "rgba(8, 17, 28, 0.78)",
-  },
-  kelime: {
-    bg: "linear-gradient(145deg, #120a1f 0%, #201236 52%, #11091c 100%)",
-    border: "rgba(192, 132, 252, 0.38)",
-    glow: "radial-gradient(circle at 85% 15%, rgba(168, 85, 247, 0.18), transparent 48%), radial-gradient(circle at 15% 85%, rgba(236, 72, 153, 0.11), transparent 45%)",
-    headerBg: "rgba(17, 9, 29, 0.78)",
-  },
-  terminal: {
-    bg: "linear-gradient(145deg, #050a08 0%, #091611 52%, #040907 100%)",
-    border: "rgba(74, 222, 128, 0.38)",
-    glow: "radial-gradient(circle at 85% 15%, rgba(34, 197, 94, 0.16), transparent 48%), radial-gradient(circle at 15% 85%, rgba(16, 185, 129, 0.10), transparent 45%)",
-    headerBg: "rgba(4, 10, 8, 0.85)",
-  },
+  kariyer: { bg: "#24150d", border: "#f3a86d55", accent: "#f3a86d", headerBg: "#1b0f08" },
+  projelerim: { bg: "#10271e", border: "#a9d98f55", accent: "#a9d98f", headerBg: "#0b1c15" },
+  muzikler: { bg: "#2e0d19", border: "#ff9dab55", accent: "#ff9dab", headerBg: "#220812" },
+  diziler: { bg: "#0b2b30", border: "#86dfd555", accent: "#86dfd5", headerBg: "#071f23" },
+  filmler: { bg: "#0c1230", border: "#9db1f555", accent: "#9db1f5", headerBg: "#090d24" },
+  hakkimda: { bg: "#57101a", border: "#ffc43655", accent: "#ffc436", headerBg: "#420a12" },
+  mesaj: { bg: "#d8c59a", border: "#6b4a2255", accent: "#6b4a22", headerBg: "#3a2917" },
+  kelime: { bg: "#24133f", border: "#cdb5ff55", accent: "#cdb5ff", headerBg: "#1a0d30" },
+  terminal: { bg: "#07110c", border: "#86d59255", accent: "#86d592", headerBg: "#050c08" },
 };
 
-const FolderThemeBackdrop = ({ folderId }) => {
-  const theme = FOLDER_THEMES[folderId] || FOLDER_THEMES.kariyer;
-
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
-      <div className="absolute inset-0" style={{ background: theme.glow }} />
-
-      {folderId === "kariyer" && (
-        <svg className="h-full w-full opacity-[0.11]" viewBox="0 0 1000 700" fill="none">
-          <g stroke="#fbbf24" strokeWidth="2">
-            <circle cx="840" cy="140" r="58" strokeDasharray="10 8" />
-            <circle cx="840" cy="140" r="32" />
-            <circle cx="840" cy="140" r="10" />
-            <path d="M840 65v17M840 198v17M765 140h17M898 140h17M787 87l12 12M881 181l12 12M893 87l-12 12M799 181l-12 12" />
-            <path d="M60 120h140l40 40h110" />
-            <circle cx="350" cy="160" r="6" fill="#fbbf24" />
-            <path d="M80 560h180l35-35h130l30 30h140" />
-            <circle cx="605" cy="555" r="6" fill="#fbbf24" />
-            <path d="M680 520q25-45 50 0t50 0t50 0t50 0" stroke="#38bdf8" strokeWidth="2.5" />
-          </g>
-        </svg>
-      )}
-
-      {folderId === "projelerim" && (
-        <svg className="h-full w-full opacity-[0.11]" viewBox="0 0 1000 700" fill="none">
-          <defs>
-            <pattern id="bp-grid" width="48" height="48" patternUnits="userSpaceOnUse">
-              <path d="M 48 0 L 0 0 0 48" stroke="#22d3ee" strokeWidth="0.8" />
-            </pattern>
-          </defs>
-          <rect width="1000" height="700" fill="url(#bp-grid)" opacity="0.55" />
-          <g stroke="#22d3ee" strokeWidth="2">
-            <rect x="760" y="95" width="110" height="110" rx="16" />
-            <rect x="785" y="120" width="60" height="60" rx="8" />
-            <path d="M785 75v20M815 75v20M845 75v20M785 205v20M815 205v20M845 205v20M740 125h20M740 150h20M740 175h20M870 125h20M870 150h20M870 175h20" />
-            <circle cx="150" cy="540" r="14" />
-            <circle cx="260" cy="490" r="10" />
-            <circle cx="240" cy="600" r="10" />
-            <path d="M163 534l88-39M162 548l69 46" />
-          </g>
-        </svg>
-      )}
-
-      {folderId === "muzikler" && (
-        <svg className="h-full w-full opacity-[0.12]" viewBox="0 0 1000 700" fill="none">
-          <g stroke="#fb7185" strokeWidth="2">
-            <circle cx="850" cy="150" r="115" />
-            <circle cx="850" cy="150" r="92" strokeDasharray="18 10" />
-            <circle cx="850" cy="150" r="68" />
-            <circle cx="850" cy="150" r="44" strokeDasharray="12 8" />
-            <circle cx="850" cy="150" r="18" fill="#fb7185" fillOpacity="0.35" />
-            <path d="M130 570v-85l55-15v85" strokeWidth="3" />
-            <circle cx="116" cy="572" r="14" fill="#fb7185" />
-            <circle cx="171" cy="557" r="14" fill="#fb7185" />
-            <path d="M260 590v-50M280 590v-90M300 590v-65M320 590v-110M340 590v-45M360 590v-75" strokeWidth="4" strokeLinecap="round" />
-          </g>
-        </svg>
-      )}
-
-      {folderId === "diziler" && (
-        <svg className="h-full w-full opacity-[0.11]" viewBox="0 0 1000 700" fill="none">
-          <g stroke="#34d399" strokeWidth="2.2">
-            <rect x="750" y="105" width="150" height="105" rx="18" />
-            <rect x="766" y="121" width="96" height="73" rx="10" />
-            <circle cx="881" cy="140" r="7" />
-            <circle cx="881" cy="166" r="7" />
-            <path d="M795 75l30 30M855 75l-30 30" />
-            <path d="M110 540c35-35 85-35 120 0M130 562c24-24 56-24 80 0M152 584c12-12 24-12 36 0" strokeLinecap="round" />
-            <circle cx="170" cy="602" r="5" fill="#34d399" />
-          </g>
-        </svg>
-      )}
-
-      {folderId === "filmler" && (
-        <svg className="h-full w-full opacity-[0.11]" viewBox="0 0 1000 700" fill="none">
-          <g stroke="#818cf8" strokeWidth="2">
-            <rect x="36" y="0" width="54" height="700" />
-            {Array.from({ length: 14 }, (_, i) => (
-              <rect key={i} x="48" y={18 + i * 50} width="30" height="22" rx="4" />
-            ))}
-            <circle cx="845" cy="145" r="88" />
-            <circle cx="845" cy="145" r="16" />
-            <circle cx="845" cy="100" r="15" />
-            <circle cx="845" cy="190" r="15" />
-            <circle cx="800" cy="145" r="15" />
-            <circle cx="890" cy="145" r="15" />
-          </g>
-        </svg>
-      )}
-
-      {folderId === "hakkimda" && (
-        <svg className="h-full w-full opacity-[0.12]" viewBox="0 0 1000 700" fill="none">
-          <g stroke="#fbbf24" strokeWidth="2.2">
-            <path d="M60 620L230 430l95 105 110-145 185 230" strokeLinejoin="round" />
-            <path d="M202 462l28 16 26-14M404 432l31 18 32-16" stroke="#f87171" />
-            <path d="M650 560q35-20 70 0t70 0t70 0t70 0" />
-            <path d="M650 590q35-20 70 0t70 0t70 0t70 0" />
-            <polygon points="840,85 849,108 874,108 854,122 862,145 840,131 818,145 826,122 806,108 831,108" />
-          </g>
-        </svg>
-      )}
-
-      {folderId === "mesaj" && (
-        <svg className="h-full w-full opacity-[0.11]" viewBox="0 0 1000 700" fill="none">
-          <g stroke="#38bdf8" strokeWidth="2">
-            <path d="M890 95L750 155l52 22 88-82-62 94 42 20 20-114z" strokeLinejoin="round" />
-            <path d="M620 230c45-20 85-15 125-38" strokeDasharray="7 7" />
-            <rect x="90" y="490" width="160" height="110" rx="14" />
-            <path d="M90 505l80 55 80-55" />
-          </g>
-        </svg>
-      )}
-
-      {folderId === "kelime" && (
-        <svg className="h-full w-full opacity-[0.11]" viewBox="0 0 1000 700" fill="none">
-          <g stroke="#c084fc" strokeWidth="2">
-            <rect x="770" y="90" width="54" height="54" rx="10" />
-            <rect x="834" y="90" width="54" height="54" rx="10" />
-            <rect x="770" y="154" width="54" height="54" rx="10" />
-            <rect x="834" y="154" width="54" height="54" rx="10" fill="#c084fc" fillOpacity="0.2" />
-            <text x="789" y="125" fill="#c084fc" fontSize="24" fontWeight="bold">F</text>
-            <text x="851" y="125" fill="#c084fc" fontSize="24" fontWeight="bold">K</text>
-            <text x="788" y="189" fill="#c084fc" fontSize="24" fontWeight="bold">O</text>
-            <text x="852" y="189" fill="#c084fc" fontSize="24" fontWeight="bold">S</text>
-            <rect x="100" y="510" width="48" height="48" rx="8" />
-            <rect x="156" y="510" width="48" height="48" rx="8" />
-            <rect x="100" y="566" width="48" height="48" rx="8" />
-          </g>
-        </svg>
-      )}
-    </div>
-  );
-};
-
-const MUSIC_DATA = [
-  {
-    artist: "Adamlar",
-    image: "/images/adamlar.jpg",
-    category: "Yerli",
-    genre: "Türkçe Alternatif Rock",
-    vibe: "Sözleri direkt, ritmi sert. Gece vardiyalarının ve uzun yolların vazgeçilmezi.",
-    songs: ["Sarılırım Birine", "Koca Yaşlı Şişko Dünya", "Acının İlacı", "Zombi"],
-  },
-  {
-    artist: "Gorillaz",
-    image: "/images/gorillaz.jpg",
-    category: "Yabancı",
-    genre: "Alternatif / Elektronik / Trip-Hop",
-    vibe: "Bas yürüyüşleri, karanlık atmosferi ve türler arası geçişleriyle bambaşka bir kafa.",
-    songs: ["Feel Good Inc.", "Clint Eastwood", "On Melancholy Hill", "Rhinestone Eyes"],
-  },
-  {
-    artist: "Tame Impala",
-    image: "/images/tame-impala.jpg",
-    category: "Yabancı",
-    genre: "Psychedelic Pop / Rock",
-    vibe: "Gece kulaklığı takıp yürürken zamanı yavaşlatan synth ve davul tonları.",
-    songs: ["The Less I Know The Better", "Let It Happen", "Borderline", "New Person, Same Old Mistakes"],
-  },
-  {
-    artist: "Mor ve Ötesi",
-    image: "/images/mor-ve-otesi.jpg",
-    category: "Yerli",
-    genre: "Türkçe Rock",
-    vibe: "Yıllar geçse de eskimeyen sözler, sağlam gitar riffleri ve sahne enerjisi.",
-    songs: ["Cambaz", "Bir Derdim Var", "Oyunbozan", "Sevda Çiçeği"],
-  },
-  {
-    artist: "Cem Karaca",
-    image: "/images/cem-karaca.jpg",
-    category: "Yerli",
-    genre: "Anadolu Rock",
-    vibe: "Sesiyle tüyleri diken diken eden, memleketin en güçlü rock efsanelerinden.",
-    songs: ["Tamirci Çırağı", "Resimdeki Gözyaşları", "Namus Belası", "Ceviz Ağacı"],
-  },
-  {
-    artist: "Barış Manço",
-    image: "/images/baris-manco.jpg",
-    category: "Yerli",
-    genre: "Anadolu Rock / Psychedelic",
-    vibe: "Her şarkısında ayrı bir hikâye, ayrı bir bilgelik ve sıcak bir samimiyet var.",
-    songs: ["Gülpembe", "Dönence", "Dağlar Dağlar", "Halhal"],
-  },
-  {
-    artist: "Erkin Koray",
-    image: "/images/erkin-koray.jpg",
-    category: "Yerli",
-    genre: "Anadolu Rock / Saykodelik",
-    vibe: "Elektro bağlaması ve tavizsiz tarzıyla bu topraklarda rock müziğin temel taşı.",
-    songs: ["Fesuphanallah", "Öyle Bir Geçer Zaman Ki", "Çöpçüler", "Sevince"],
-  },
-  {
-    artist: "Gazapizm",
-    image: "/images/gazapizm.jpg",
-    category: "Yerli",
-    genre: "Türkçe Rap / Hip-Hop",
-    vibe: "Sokağın gerçeğini filtresiz anlatan kalem ve kemik gibi altyapılar.",
-    songs: ["Heyecanı Yok", "Unutulacak Dünler", "Ölüler Dirilerden Çalacak", "Memleketsiz"],
-  },
-  {
-    artist: "Kayra",
-    image: "/images/kayra.jpg",
-    category: "Yerli",
-    genre: "Hikâyeci Rap / Lo-Fi",
-    vibe: "Eski kaset kokusu, yağmurlu akşamlar ve insanın içine işleyen gerçekçi hikâyeler.",
-    songs: ["Mesela Yani", "Dobro Vecer", "Tutmayan Kuponlarım Var", "Muhterem Hayalet"],
-  },
-  {
-    artist: "Ari Barokas",
-    image: "/images/ari-barokas.jpg",
-    category: "Yerli",
-    genre: "Alternatif Rock",
-    vibe: "Yalın, melankolik ve abartısız; gece geç saatlerde tek başına dinlemelik.",
-    songs: ["Yaşıyorum Sil Baştan", "Eflatun", "Gavur", "Yalnızlık"],
-  },
-  {
-    artist: "Son Feci Bisiklet",
-    image: "/images/son-feci-bisiklet.jpg",
-    category: "Yerli",
-    genre: "Indie Rock / Alternatif",
-    vibe: "Hem dingin hem huzursuz; kendine has vokaliyle hemen modunu yakalıyor.",
-    songs: ["Bu Kız", "Bikinisinde Astronomi", "Uzaydan Geldiğine Göre Yorgun Olmalısın", "Pazar ve Ertesi"],
-  },
-  {
-    artist: "Yaşlı Amca",
-    image: "/images/yasli-amca.jpg",
-    category: "Yerli",
-    genre: "Indie Rock / Alternatif",
-    vibe: "Sakin başlayan ama nakaratta içine çeken, samimi Ankara akşamları havası.",
-    songs: ["Giderdi Hoşuma", "Ve Ben", "Yıldızlara Bak", "İstanbul Beyefendisi"],
-  },
-  {
-    artist: "Dolu Kadehi Ters Tut",
-    image: "/images/dktt.jpg",
-    category: "Yerli",
-    genre: "Alternatif Rock / Indie Pop",
-    vibe: "Bazen enerjik bazen ağır melankolik; o günkü moduma göre mutlaka bir karşılığı var.",
-    songs: ["Yapma N'olursun", "Madem", "Gitme", "Neyin Var?"],
-  },
-  {
-    artist: "Turkodi Roma",
-    image: "/images/turkodi.jpg",
-    category: "Yerli",
-    genre: "Alternatif / Indie",
-    vibe: "Kafayı boşaltmak istediğim anlarda açtığım, kendine has dingin bir atmosfer.",
-    songs: ["Seninle", "Gece Yarısı", "Uzaklarda"],
-  },
-  {
-    artist: "Sattas",
-    image: "/images/sattas.jpg",
-    category: "Yerli",
-    genre: "Reggae / Dub",
-    vibe: "Stresi sıfırlayan baslar ve Ege güneşini hatırlatan rahatlatıcı ritimler.",
-    songs: ["Ne Kaldı", "War Is Over", "Bir Ben Miyim", "Slowly"],
-  },
-  {
-    artist: "Mansur Ark",
-    image: "/images/mansur-ark.jpg",
-    category: "Yerli",
-    genre: "Türkçe Pop / Dance",
-    vibe: "90'lar ve 2000'lerin enerjisini taşıyan, duyunca istemsizce mod yükselten klasikler.",
-    songs: ["Maalesef", "Sana Demedim Mi", "Gazla Gitsin", "Yarim"],
-  },
-  {
-    artist: "Göksel",
-    image: "/images/goksel.jpg",
-    category: "Yerli",
-    genre: "Türkçe Pop / Retro",
-    vibe: "Retro dokunuşlu düzenlemeler ve nostaljik Yeşilçam tadında güçlü bir ses.",
-    songs: ["Depresyondayım", "Acıyor", "Sabır", "Benden Geçti Aşk"],
-  },
-  {
-    artist: "Kalben",
-    image: "/images/kalben.jpg",
-    category: "Yerli",
-    genre: "Indie / Akustik",
-    vibe: "İçten, filtresiz ve doğrudan kalbe dokunan akustik tınılar.",
-    songs: ["Sadece", "Saçlar", "Haydi Söyle", "Yara"],
-  },
-  {
-    artist: "Kreş",
-    image: "/images/kres.jpg",
-    category: "Yerli",
-    genre: "Alternatif Rock",
-    vibe: "2000'ler Türkçe rock döneminin enerjik ve kendine özgü gruplarından.",
-    songs: ["Yarım Kalan Şarap", "Zaman Yok", "Benimle Uçmak İster Misin"],
-  },
-  {
-    artist: "Yaşar",
-    image: "/images/yasar.jpg",
-    category: "Yerli",
-    genre: "Türkçe Pop / Akustik",
-    vibe: "Akdeniz akşamları hissiyatı veren, sıcak ve zamansız şarkılar.",
-    songs: ["Kumralım", "Divane", "Kör Bıçak", "Birtanem"],
-  },
-  {
-    artist: "Yalın",
-    image: "/images/yalin.jpg",
-    category: "Yerli",
-    genre: "Türkçe Pop",
-    vibe: "Yıllardır çizgisini bozmayan, yalın ve akılda kalıcı melodiler.",
-    songs: ["Zalim", "Küçücüğüm", "Ki Sen", "Cumhuriyet"],
-  },
-  {
-    artist: "Can Bonomo",
-    image: "/images/can-bonomo.jpg",
-    category: "Yerli",
-    genre: "Alternatif / Indie Pop",
-    vibe: "Edebi göndermeleri, neşeli ritimleri ve özgün tarzıyla keyifli bir dinleti.",
-    songs: ["Meczup", "Bana Bir Saz Verin", "Dem", "Tastamam"],
-  },
-  {
-    artist: "Manifest",
-    image: "/images/manifest.jpg",
-    category: "Yerli",
-    genre: "Pop / R&B",
-    vibe: "Modern prodüksiyon, yüksek tempo ve akıcı vokaller.",
-    songs: ["Zamansızdık", "Arıyo", "KTS"],
-  },
-  {
-    artist: "Arctic Monkeys",
-    image: "/images/arctic-monkeys.jpg",
-    category: "Yabancı",
-    genre: "Indie Rock / Garage Rock",
-    vibe: "Gece kahve yaparken açtığım, gitarı keskin şarkılar.",
-    songs: ["Do I Wanna Know?", "505", "R U Mine?", "Fluorescent Adolescent"],
-  },
-  {
-    artist: "Radiohead",
-    image: "/images/radiohead.jpg",
-    category: "Yabancı",
-    genre: "Alternatif Rock / Art Rock",
-    vibe: "Derin, katmanlı ve her dinleyişte yeni bir detay yakalatan başyapıtlar.",
-    songs: ["Creep", "No Surprises", "Karma Police", "Exit Music (For A Film)"],
-  },
-  {
-    artist: "Pink Floyd",
-    image: "/images/pink-floyd.jpg",
-    category: "Yabancı",
-    genre: "Progressive Rock",
-    vibe: "Gözleri kapatıp uzun gitar sololarında kaybolmak için tartışmasız zirve.",
-    songs: ["Comfortably Numb", "Wish You Were Here", "Time", "Shine On You Crazy Diamond"],
-  },
-  {
-    artist: "Daft Punk",
-    image: "/images/daft-punk.jpg",
-    category: "Yabancı",
-    genre: "Elektronik / French House",
-    vibe: "Odaklanırken ya da gece geç saatlerde ritim ararken açılan kusursuz elektronik sesler.",
-    songs: ["Instant Crush", "Get Lucky", "Veridis Quo", "Around the World"],
-  },
-  {
-    artist: "Kavinsky",
-    image: "/images/kavinsky.jpg",
-    category: "Yabancı",
-    genre: "Synthwave / Outrun",
-    vibe: "Drive filminin gece ışıklarını ve boş otoyol hissini doğrudan kulaklığa taşıyor.",
-    songs: ["Nightcall", "Odd Look", "Pacific Coast Highway", "Roadgame"],
-  },
-  {
-    artist: "The Strokes",
-    image: "/images/the-strokes.jpg",
-    category: "Yabancı",
-    genre: "Indie Rock / Post-Punk Revival",
-    vibe: "Rahat, çabasız ama enerjisi hep yerinde duran temiz rock şarkıları.",
-    songs: ["The Adults Are Talking", "Reptilia", "Last Nite", "Someday"],
-  },
-];
-
-const SERIES_DATA = [
-  {
-    title: "LOST",
-    image: "/images/jack.jpg",
-    tag: "Jack Shephard",
-    quote: "Geri dönmek zorundayız, Kate!",
-    note: "Bazı sorularım hâlâ cevapsız ama o adadaki insanlara çok alıştım. Jack'in yükü hep üstüne alması tanıdık geliyor.",
-    gradient: "from-emerald-950/60 to-slate-900/60",
-  },
-  {
-    title: "Game of Thrones",
-    image: "/images/got.jpg",
-    tag: "Jon Snow • Gece Nöbeti",
-    quote: "İçindeki çocuğu öldür, Jon Snow. Kış neredeyse geldi. Çocuğu öldür ki adam doğsun.",
-    note: "Sevdiğin karaktere bağlanma, ertesi bölüm ölebilir. Son sezona kızgınım ama ilk dört sezonun yeri ayrı.",
-    gradient: "from-slate-900/60 to-zinc-900/60",
-  },
-  {
-    title: "Gibi",
-    image: "/images/gibi.jpg",
-    tag: "Yılmaz • İlkkan • Ersoy",
-    note: "Yılmaz'ın en küçük konudan dava çıkarması beni bitiriyor. Moralim bozukken açtığım dizi.",
-    gradient: "from-amber-950/60 to-stone-900/60",
-  },
-  {
-    title: "Shōgun",
-    image: "/images/shogun.jpg",
-    tag: "Lord Toranaga",
-    note: "Kimse aklından geçeni söylemiyor, sen bakışlardan anlamaya çalışıyorsun. Acele etmemesi en güzel tarafı.",
-    gradient: "from-red-950/60 to-neutral-900/60",
-  },
-  {
-    title: "Banshee",
-    image: "/images/banshee.jpg",
-    tag: "Lucas Hood",
-    note: "Kavga sahneleri gerçekten can yakıyor. Bir bölüm diye açıp üç bölüm izlediğim dizi.",
-    gradient: "from-sky-950/60 to-slate-900/60",
-  },
-  {
-    title: "The Penguin",
-    image: "/images/penguin.jpg",
-    tag: "Oz Cobb",
-    note: "Colin Farrell'ı makyajın altında tanıyamadım. Oz'a acıdığın an sana neden acımaman gerektiğini gösteriyor.",
-    gradient: "from-purple-950/60 to-neutral-950/60",
-  },
-  {
-    title: "True Detective",
-    image: "/images/true-detective.jpg",
-    tag: "Rust Cohle",
-    quote: "Zaman düz bir çemberdir. Yaptığımız ve yapacağımız her şeyi tekrar tekrar yapacağız.",
-    note: "İlk sezon için konuşuyorum: Rust'ın arabadaki lafları günlerce aklımda kaldı.",
-    gradient: "from-teal-950/60 to-stone-950/60",
-  },
-  {
-    title: "Moon Knight",
-    image: "/images/moonknight.jpg",
-    tag: "Marc Spector / Steven Grant",
-    note: "Klasik kahraman dizisi beklerken adamın kafasının içinde kayboldum. Oscar Isaac tek başına taşıyor.",
-    gradient: "from-indigo-950/60 to-slate-950/60",
-  },
-];
 
 const FORTUNE_MESSAGES = [
   "Beklediğin haber, tam da umudunu kestiğin anda gelebilir.",
@@ -827,226 +347,6 @@ const MusicAndFortuneDeck = ({ soundFx, availableCount, ...player }) => {
           {fortuneIndex >= 0 ? "Bir kurabiye daha kır" : "Şans kurabiyesi kır"}
         </button>
       </RecordConsole>
-    </div>
-  );
-};
-
-const WORD_ANSWERS = [
-  "DENİZ", "KİTAP", "DÜNYA", "ŞEHİR", "YOLCU", "BULUT", "BAHAR", "KUMRU", "KEDER", "NEFES",
-  "ORMAN", "KAHVE", "SABAH", "GÜLÜŞ", "GÜNEŞ", "MASAL", "SEVGİ", "DURAK", "BİLGİ", "KUZEY",
-  "YILDIZ", "YAĞMUR", "RÜZGAR", "KALEM", "ÇİÇEK", "DENGE", "UMUT", "ZAMAN", "HAYAL", "DOST",
-].filter((w) => w.length === 5);
-
-const WordGuessGame = () => {
-  const [answer, setAnswer] = useState(
-    () => WORD_ANSWERS[Math.floor(Math.random() * WORD_ANSWERS.length)]
-  );
-  const [guesses, setGuesses] = useState([]);
-  const [current, setCurrent] = useState("");
-  const [notice, setNotice] = useState("5 harfli herhangi bir Türkçe kelime yazıp tahmin et.");
-  const [finished, setFinished] = useState(false);
-  const [round, setRound] = useState(0);
-
-  const keyStatus = {};
-  guesses.forEach((g) =>
-    [...g].forEach((ch, i) => {
-      const status = ch === answer[i] ? "correct" : answer.includes(ch) ? "present" : "absent";
-      const priority = { absent: 1, present: 2, correct: 3 };
-      if (!keyStatus[ch] || priority[status] > priority[keyStatus[ch]]) keyStatus[ch] = status;
-    })
-  );
-
-  const submit = () => {
-    if (finished) return;
-    if (current.length !== 5) {
-      setNotice("Lütfen 5 harf tamamla.");
-      return;
-    }
-
-    const next = [...guesses, current];
-    setGuesses(next);
-    setCurrent("");
-
-    if (current === answer) {
-      setFinished(true);
-      setNotice(`Tebrikler! ${next.length} denemede "${answer}" kelimesini buldun.`);
-      confetti({
-        particleCount: 110,
-        spread: 85,
-        origin: { y: 0.6 },
-      });
-    } else if (next.length === 6) {
-      setFinished(true);
-      setNotice(`Bu turun kelimesi "${answer}" idi. Tekrar oynamak ister misin?`);
-    } else {
-      setNotice(
-        current
-          .split("")
-          .map((c, i) => (c === answer[i] ? "🟩" : answer.includes(c) ? "🟨" : "⬛"))
-          .join(" ")
-      );
-    }
-  };
-
-  const addLetter = (ch) => {
-    if (!finished && current.length < 5) {
-      setCurrent((v) => v + ch);
-    }
-  };
-  const removeLetter = () => {
-    if (!finished) {
-      setCurrent((v) => v.slice(0, -1));
-    }
-  };
-
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === "Enter") {
-        e.preventDefault();
-        submit();
-      } else if (e.key === "Backspace") {
-        e.preventDefault();
-        removeLetter();
-      } else if (/^[a-zA-ZçğıİöşüÇĞÖŞÜ]$/.test(e.key)) {
-        const upperTr = e.key.toLocaleUpperCase("tr-TR");
-        if (upperTr.length === 1) addLetter(upperTr);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
-
-  const reset = () => {
-    setAnswer(WORD_ANSWERS[Math.floor(Math.random() * WORD_ANSWERS.length)]);
-    setGuesses([]);
-    setCurrent("");
-    setFinished(false);
-    setNotice("Yeni 5 harfli kelime hazır. Bol şans!");
-    setRound((v) => v + 1);
-  };
-
-  const rows = Array.from({ length: 6 }, (_, r) =>
-    r < guesses.length ? guesses[r] : r === guesses.length ? current : ""
-  );
-  const statusFor = (word, i) =>
-    word[i] === answer[i] ? "correct" : answer.includes(word[i]) ? "present" : "absent";
-
-  const keyboard = [
-    ["E", "R", "T", "Y", "U", "I", "O", "P", "Ğ", "Ü"],
-    ["A", "S", "D", "F", "G", "H", "J", "K", "L", "Ş", "İ"],
-    ["Z", "C", "V", "B", "N", "M", "Ö", "Ç"],
-  ];
-
-  return (
-    <div className="real-card glass-text mx-auto w-full max-w-xl rounded-3xl p-4 text-white sm:p-7">
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <div>
-          <span className="text-[10px] font-bold tracking-[.25em] text-violet-300">
-            FARUK OS • KELİME OYUNU
-          </span>
-          <h3 className="mt-1 text-2xl font-bold">5 Harf</h3>
-          <p className="mt-1 text-xs text-white/90">İstediğin 5 harfli Türkçe kelimeyi yazabilirsin.</p>
-        </div>
-        <div className="rounded-2xl border border-white/35 bg-black/35 px-3 py-2 text-center">
-          <div className="text-xl font-bold tabular-nums">{Math.max(0, 6 - guesses.length)}</div>
-          <div className="text-[9px] uppercase tracking-wider text-white/80">Kalan hak</div>
-        </div>
-      </div>
-
-      <div
-        className="mx-auto grid w-full max-w-[310px] grid-cols-5 gap-1.5 sm:gap-2"
-        aria-label="Kelime tahmin tahtası"
-      >
-        {rows.map((word, r) => (
-          <React.Fragment key={`${round}-${r}`}>
-            {Array.from({ length: 5 }, (_, i) => {
-              const filled = !!word[i];
-              const locked = r < guesses.length;
-              const status = locked ? statusFor(word, i) : "empty";
-              return (
-                <div
-                  key={i}
-                  className={`flex aspect-square items-center justify-center rounded-lg border text-xl font-black sm:rounded-xl sm:text-2xl ${
-                    status === "correct"
-                      ? "border-emerald-300/80 bg-emerald-500/85"
-                      : status === "present"
-                      ? "border-amber-300/80 bg-amber-500/85"
-                      : status === "absent"
-                      ? "border-white/30 bg-black/50 text-white/75"
-                      : "border-white/35 bg-white/5"
-                  } ${filled && !locked ? "border-violet-300/90 bg-violet-500/30" : ""}`}
-                >
-                  {word[i] || ""}
-                </div>
-              );
-            })}
-          </React.Fragment>
-        ))}
-      </div>
-
-      <p
-        aria-live="polite"
-        className="my-4 min-h-10 rounded-xl border border-white/30 bg-black/35 px-3 py-2 text-center text-xs leading-6 text-white"
-      >
-        {notice}
-      </p>
-
-      <div className="mx-auto w-full max-w-[440px] space-y-1.5">
-        {keyboard.map((row, i) => (
-          <div key={i} className="flex justify-center gap-1">
-            {row.map((ch) => (
-              <button
-                key={ch}
-                type="button"
-                onClick={() => addLetter(ch)}
-                className={`h-10 min-w-0 flex-1 rounded-md border border-white/30 text-xs font-bold cursor-pointer sm:h-11 ${
-                  keyStatus[ch] === "correct"
-                    ? "bg-emerald-500/85 text-white"
-                    : keyStatus[ch] === "present"
-                    ? "bg-amber-500/85 text-white"
-                    : keyStatus[ch] === "absent"
-                    ? "bg-black/50 text-white/50"
-                    : "bg-white/10 text-white hover:bg-white/20"
-                }`}
-              >
-                {ch}
-              </button>
-            ))}
-            {i === 2 && (
-              <>
-                <button
-                  type="button"
-                  onClick={removeLetter}
-                  className="rounded-md border border-white/30 bg-white/10 px-2.5 text-[11px] font-bold cursor-pointer hover:bg-white/20"
-                >
-                  ⌫
-                </button>
-                <button
-                  type="button"
-                  onClick={submit}
-                  className="rounded-md border border-violet-300/60 bg-violet-500/85 px-2.5 text-[11px] font-bold cursor-pointer hover:bg-violet-500"
-                >
-                  GİR
-                </button>
-              </>
-            )}
-          </div>
-        ))}
-      </div>
-
-      {finished && (
-        <button
-          type="button"
-          onClick={reset}
-          className="mt-5 w-full rounded-xl border border-violet-300/60 bg-violet-500/85 px-4 py-3 text-sm font-bold text-white transition hover:bg-violet-500 cursor-pointer"
-        >
-          Yeni Kelime Oyna ↻
-        </button>
-      )}
-      <p className="mt-4 text-center text-[10px] text-white/85">
-        Yeşil: doğru harf ve yer • Sarı: kelimede var • Gri: kelimede yok
-      </p>
     </div>
   );
 };
@@ -1120,94 +420,6 @@ const SnowfallCanvas = ({ boostSnow }) => {
   return <canvas ref={canvasRef} className="fixed inset-0 z-[5] pointer-events-none block" />;
 };
 
-const HorizontalMediaCarousel = ({ items, accentColor = "emerald" }) => {
-  const scrollRef = useRef(null);
-
-  const scroll = (direction) => {
-    if (!scrollRef.current) return;
-    const amount = direction === "left" ? -340 : 340;
-    scrollRef.current.scrollBy({ left: amount, behavior: "smooth" });
-  };
-
-  return (
-    <div className="relative">
-      <div className="mb-3 flex items-center justify-between">
-        <span className="glass-text text-xs text-white/95">
-          Sağa kaydırarak veya okları kullanarak gezebilirsin → ({items.length} Yapım)
-        </span>
-        <div className="flex gap-2">
-          <button
-            onClick={() => scroll("left")}
-            className="rounded-xl border border-white/40 bg-white/10 p-2 text-white transition hover:bg-white/20 cursor-pointer"
-            title="Sola Kaydır"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <button
-            onClick={() => scroll("right")}
-            className="rounded-xl border border-white/40 bg-white/10 p-2 text-white transition hover:bg-white/20 cursor-pointer"
-            title="Sağa Kaydır"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
-
-      <div
-        ref={scrollRef}
-        className="flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory scroll-smooth"
-        style={{ scrollbarWidth: "thin" }}
-      >
-        {items.map((item) => (
-          <div
-            key={item.title}
-            className="real-card glass-text snap-start shrink-0 w-[85vw] sm:w-[370px] flex flex-col justify-between overflow-hidden rounded-2xl text-white"
-          >
-            <div>
-              <div className={`relative h-52 w-full bg-gradient-to-br ${item.gradient}`}>
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  loading="lazy"
-                  onError={(e) => (e.currentTarget.style.display = "none")}
-                  className="h-full w-full object-cover object-center"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-                <span
-                  className={`absolute top-3 left-3 rounded-full border border-white/35 bg-black/55 px-3 py-1 text-xs font-semibold ${
-                    accentColor === "emerald" ? "text-emerald-300" : "text-indigo-300"
-                  }`}
-                >
-                  {item.tag}
-                </span>
-              </div>
-
-              <div className="p-5">
-                <h3 className="text-xl font-bold text-white">{item.title}</h3>
-
-                {item.quote && (
-                <blockquote
-                  className={`mt-3 rounded-xl border-l-4 ${
-                    accentColor === "emerald" ? "border-emerald-400" : "border-indigo-400"
-                  } border border-white/25 bg-black/30 p-3 text-xs sm:text-sm italic text-white`}
-                >
-                  <Quote className="inline h-3.5 w-3.5 mr-1.5 opacity-75" />
-                  "{item.quote}"
-                </blockquote>
-                )}
-
-                <p className="mt-3.5 text-xs sm:text-sm leading-relaxed text-white/95">
-                  {item.note}
-                </p>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
 export default function App() {
   const [entered, setEntered] = useState(false);
   const [activeFolder, setActiveFolder] = useState(null);
@@ -1233,8 +445,6 @@ export default function App() {
   const [spotlightQuery, setSpotlightQuery] = useState("");
   const [randomPick, setRandomPick] = useState(null);
 
-  const [musicFilter, setMusicFilter] = useState("Tümü");
-  const [musicSearch, setMusicSearch] = useState("");
   const [copiedMail, setCopiedMail] = useState(false);
 
   const [noteText, setNoteText] = useState("");
@@ -1737,7 +947,7 @@ export default function App() {
       const m = FILMLER[Math.floor(Math.random() * FILMLER.length)];
       setRandomPick({ type: "Film Önerisi", title: m.title, detail: m.tag, folderId: "filmler" });
     } else {
-      const a = MUSIC_DATA[Math.floor(Math.random() * MUSIC_DATA.length)];
+      const a = MUZIK[Math.floor(Math.random() * MUZIK.length)];
       setRandomPick({
         type: "Sanatçı Önerisi",
         title: a.artist,
@@ -1853,7 +1063,7 @@ export default function App() {
       }
     });
 
-    SERIES_DATA.forEach((s) => {
+    DIZILER.forEach((s) => {
       if (
         s.title.toLocaleLowerCase("tr-TR").includes(q) ||
         s.tag.toLocaleLowerCase("tr-TR").includes(q)
@@ -1867,7 +1077,7 @@ export default function App() {
       }
     });
 
-    MUSIC_DATA.forEach((a) => {
+    MUZIK.forEach((a) => {
       if (
         a.artist.toLocaleLowerCase("tr-TR").includes(q) ||
         a.songs.some((song) => song.toLocaleLowerCase("tr-TR").includes(q))
@@ -1901,449 +1111,55 @@ export default function App() {
       );
     }
 
-    if (activeFolder.id === "kariyer") {
-      if (activeTab === 0) {
+    const iletisim = { copied: copiedMail, onCopy: handleCopyMail };
+    const ac = (id) => openFolder(FOLDERS.find((f) => f.id === id));
+
+    switch (activeFolder.id) {
+      case "kariyer":
+        return <Kariyer {...iletisim} />;
+      case "projelerim":
         return (
-          <div className="space-y-6">
-            <div className="real-card glass-text rounded-2xl p-6 text-white">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/50 bg-amber-400/20 px-3 py-1 text-xs font-medium text-amber-200">
-                    <Cpu className="h-3.5 w-3.5" /> Otomasyon Teknikeri
-                  </span>
-                  <h3 className="mt-3 text-2xl font-bold text-white">
-                    Sera otomasyonu, PLC ve SCADA
-                  </h3>
-                  <p className="mt-1 text-sm text-white/90">
-                    Vegevital Tarım A.Ş. • İstanbul Üniversitesi-Cerrahpaşa Mezunu
-                  </p>
-                </div>
-                <a
-                  href="https://www.linkedin.com/in/farukkocer/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/40 bg-[#0A66C2]/85 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:bg-[#0A66C2]"
-                >
-                  <span>LinkedIn Profilim</span>
-                  <ExternalLink className="h-4 w-4" />
-                </a>
-              </div>
-
-              <p className="mt-5 text-sm sm:text-base leading-relaxed text-white">
-                İstanbul Üniversitesi-Cerrahpaşa <strong>Kontrol ve Otomasyon Teknolojisi</strong> mezunuyum.
-                Şu anda <strong>Vegevital Tarım A.Ş.</strong>'de otomasyon teknikeriyim. Seraların iklimlendirme ve sulama
-                otomasyonu, SCADA ekranları, sensörleri ve CO₂ üniteleriyle ilgileniyorum.
-              </p>
-              <p className="mt-3 text-sm sm:text-base leading-relaxed text-white/95">
-                Üniversitede ve <strong>Yılmaz Redüktör</strong>'deki stajımda PLC programlama (TIA Portal), motor sürücüleri (VFD) ve güç
-                elektroniğiyle çalıştım. Orada öğrendiklerimi bugün serada kullanıyorum.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="real-card glass-text rounded-2xl p-4 text-white">
-                <Sprout className="h-6 w-6 text-emerald-300" />
-                <h4 className="mt-2 font-semibold">Akıllı Sera Sistemleri</h4>
-                <p className="mt-1 text-xs text-white/90">
-                  İklim kontrolü, CO₂ dozajlama, sulama otomasyonu ve gerçek zamanlı sensör takibi.
-                </p>
-              </div>
-              <div className="real-card glass-text rounded-2xl p-4 text-white">
-                <Cpu className="h-6 w-6 text-amber-300" />
-                <h4 className="mt-2 font-semibold">PLC & SCADA</h4>
-                <p className="mt-1 text-xs text-white/90">
-                  Siemens TIA Portal tabanlı kontrol mimarileri ve endüstriyel saha izleme ekranları.
-                </p>
-              </div>
-              <div className="real-card glass-text rounded-2xl p-4 text-white">
-                <Briefcase className="h-6 w-6 text-sky-300" />
-                <h4 className="mt-2 font-semibold">Sürücü & Güç Elektroniği</h4>
-                <p className="mt-1 text-xs text-white/90">
-                  AC motor sürücüleri (VFD), pano kablolama ve endüstriyel haberleşme protokolleri.
-                </p>
-              </div>
-            </div>
-          </div>
+          <Projeler
+            {...iletisim}
+            onScene={(i) => {
+              closeFolder();
+              setTimeout(() => scrollToProjects(i), 250);
+            }}
+          />
         );
-      }
-
-      if (activeTab === 1) {
+      case "muzikler":
         return (
-          <div className="space-y-4">
-            <div className="real-card glass-text rounded-2xl p-5 text-white">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
-                  Mevcut Görev • 2026 - Günümüz
-                </span>
-                <span className="rounded-full border border-emerald-300/45 bg-emerald-400/20 px-2.5 py-0.5 text-xs text-emerald-200">
-                  Aktif
-                </span>
-              </div>
-              <h4 className="mt-1 text-lg font-bold">Otomasyon Teknikeri — Vegevital Tarım A.Ş.</h4>
-              <p className="mt-2 text-sm text-white/95">
-                Seraların iklimlendirme ve sulama otomasyonu, SCADA sistemleri, CO₂ üniteleri ve saha sensörleri.
-              </p>
-            </div>
-
-            <div className="real-card glass-text rounded-2xl p-5 text-white">
-              <span className="text-xs font-semibold uppercase tracking-wider text-amber-300">
-                Staj Deneyimi • Ağustos 2026
-              </span>
-              <h4 className="mt-1 text-lg font-bold">
-                Endüstriyel Otomasyon Stajyeri — Yılmaz Redüktör
-              </h4>
-              <p className="mt-2 text-sm text-white/95">
-                AC motor sürücüleri (VFD/İnvertör), güç elektroniği testleri, Modbus RTU haberleşme ve PLC/HMI pano entegrasyonu üzerine saha uygulaması.
-              </p>
-            </div>
-
-            <div className="real-card glass-text rounded-2xl p-5 text-white">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-300">
-                <GraduationCap className="h-4 w-4" /> Eğitim
-              </div>
-              <h4 className="mt-1 text-lg font-bold">İstanbul Üniversitesi-Cerrahpaşa</h4>
-              <p className="mt-1 text-sm text-white/95">
-                Kontrol ve Otomasyon Teknolojisi Programı (Önlisans Mezunu)
-              </p>
-            </div>
-          </div>
+          <Muzik
+            tracks={availableTracks}
+            current={currentTrack}
+            playing={musicPlaying}
+            onSelect={selectSpecificTrack}
+            onToggle={toggleMusic}
+            onPrev={switchToPrevTrack}
+            onNext={switchToNextTrack}
+            getProgress={getProgress}
+          />
         );
-      }
-
-      return (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {[
-            "Siemens TIA Portal",
-            "S7-1200 / S7-300 PLC",
-            "SCADA & İklim Kontrol",
-            "AC Motor Sürücüleri (VFD)",
-            "Modbus RTU / Haberleşme",
-            "Güç Elektroniği",
-            "Saha Sensör Ağları",
-            "AutoCAD Teknik Çizim",
-            "Python & Gömülü Sistemler",
-          ].map((skill) => (
-            <div key={skill} className="real-card glass-text rounded-xl px-4 py-3 text-sm font-medium text-white">
-              {skill}
-            </div>
-          ))}
-        </div>
-      );
+      case "diziler":
+        return <Diziler />;
+      case "filmler":
+        return <Filmler />;
+      case "kelime":
+        return <Kelime />;
+      case "hakkimda":
+        return <Hakkimda onOpen={ac} />;
+      default:
+        return (
+          <Mesaj
+            text={noteText}
+            setText={setNoteText}
+            status={noteStatus}
+            setStatus={setNoteStatus}
+            error={noteErrorMsg}
+            onSubmit={handleSendNote}
+          />
+        );
     }
-
-    if (activeFolder.id === "projelerim") {
-      return (
-        <div className="space-y-6">
-          <div className="grid gap-4">
-            {PROJECTS.map((proj, i) => (
-              <article key={proj.id} className="real-card rounded-2xl p-5 text-white sm:p-7">
-                <h3 className="text-xl font-bold sm:text-2xl">{proj.title}</h3>
-                <p className="mt-2 max-w-2xl leading-relaxed text-white/90">{proj.desc}</p>
-                {proj.parts.length > 0 && (
-                  <p className="mt-2 text-sm text-white/75">{proj.parts.join(", ")}</p>
-                )}
-                <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-                  <span className="text-cyan-200">{proj.status}</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      closeFolder();
-                      setTimeout(() => scrollToProjects(i), 250);
-                    }}
-                    className="min-h-11 font-bold underline underline-offset-4 cursor-pointer"
-                  >
-                    Sahnesine git
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          <div className="real-card glass-text flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl p-5 text-white">
-            <div className="flex items-center gap-3 text-center sm:text-left">
-              <div className="hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan-300/45 bg-cyan-400/20 text-cyan-200">
-                <Mail className="h-5 w-5" />
-              </div>
-              <div>
-                <h4 className="text-sm sm:text-base font-bold">Proje & İş Birliği İletişimi</h4>
-                <p className="text-xs mt-0.5 text-white/90">
-                  Projeler hakkında konuşmak veya ulaşmak için e-posta gönderebilirsin:{" "}
-                  <a
-                    href="mailto:kocerfaruk27@gmail.com"
-                    className="font-semibold text-cyan-300 underline underline-offset-2"
-                  >
-                    kocerfaruk27@gmail.com
-                  </a>
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                onClick={handleCopyMail}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/35 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20 cursor-pointer"
-              >
-                {copiedMail ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Copy className="h-3.5 w-3.5" />}
-                <span>{copiedMail ? "Kopyalandı" : "Adresi Kopyala"}</span>
-              </button>
-              <a
-                href="mailto:kocerfaruk27@gmail.com"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-300/55 bg-cyan-500/80 px-4 py-2 text-xs font-semibold text-white transition hover:bg-cyan-500"
-              >
-                <Mail className="h-3.5 w-3.5" />
-                <span>Mail Gönder</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    if (activeFolder.id === "kelime") return <WordGuessGame />;
-
-    if (activeFolder.id === "muzikler") {
-      const filteredMusic = MUSIC_DATA.filter((item) => {
-        const matchesCat = musicFilter === "Tümü" || item.category === musicFilter;
-        const q = musicSearch.trim().toLocaleLowerCase("tr-TR");
-        const matchesQuery =
-          !q ||
-          item.artist.toLocaleLowerCase("tr-TR").includes(q) ||
-          item.genre.toLocaleLowerCase("tr-TR").includes(q) ||
-          item.songs.some((s) => s.toLocaleLowerCase("tr-TR").includes(q));
-        return matchesCat && matchesQuery;
-      });
-
-      return (
-        <div>
-          <div className="mb-5">
-            <RecordConsole
-              track={currentTrack}
-              playing={musicPlaying}
-              onToggle={toggleMusic}
-              onPrev={switchToPrevTrack}
-              onNext={switchToNextTrack}
-              getProgress={getProgress}
-              countText={`arşivde ${availableTracks.length} parça`}
-            />
-
-            {availableTracks.length > 1 && (
-              <div className="mt-3.5 border-t border-white/20 pt-3">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-white/80">
-                  Plak Kutusundaki Mevcut Parçalar (Seçmek için tıkla):
-                </span>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {availableTracks.map((tr) => {
-                    const isCurrent = tr.id === currentTrack.id;
-                    return (
-                      <button
-                        key={tr.id}
-                        onClick={() => selectSpecificTrack(tr)}
-                        className={`rounded-full px-3 py-1 text-[11px] font-medium transition cursor-pointer ${
-                          isCurrent
-                            ? "border border-rose-300 bg-rose-500/40 text-white font-bold"
-                            : "border border-white/25 bg-black/25 text-white/85 hover:bg-white/15"
-                        }`}
-                      >
-                        {isCurrent && musicPlaying ? "▶ " : ""}
-                        {tr.title} — {tr.artist}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="mb-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              {["Tümü", "Yerli", "Yabancı"].map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => {
-                    playClickSound(soundFx);
-                    setMusicFilter(cat);
-                  }}
-                  className={`glass-text rounded-xl px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
-                    musicFilter === cat
-                      ? "border border-rose-300/65 bg-rose-500/35 text-white shadow-sm"
-                      : "border border-white/25 bg-white/10 text-white/90 hover:bg-white/20"
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-
-            <div className="relative sm:w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/80" />
-              <input
-                type="text"
-                value={musicSearch}
-                onChange={(e) => setMusicSearch(e.target.value)}
-                placeholder="Sanatçı veya şarkı ara..."
-                className="w-full rounded-xl border border-white/30 bg-black/35 py-2 pl-9 pr-3 text-xs text-white placeholder-white/70 focus:border-rose-300/65 focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredMusic.map((item) => (
-              <div
-                key={item.artist}
-                className="real-card glass-text group flex flex-col justify-between overflow-hidden rounded-3xl text-white transition-all duration-300 hover:-translate-y-1"
-              >
-                <div>
-                  <div className="relative h-40 w-full overflow-hidden bg-black/35">
-                    <img
-                      src={item.image}
-                      alt={item.artist}
-                      loading="lazy"
-                      onError={(e) => (e.currentTarget.style.display = "none")}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                    <span className="absolute top-3 right-3 rounded-full border border-white/35 bg-black/55 px-2.5 py-0.5 text-[10px] font-semibold text-white">
-                      {item.category}
-                    </span>
-                  </div>
-                  <div className="p-5 pt-3.5">
-                    <span className="text-[11px] uppercase tracking-wider text-rose-200/90">
-                      {item.genre}
-                    </span>
-                    <h4 className="mt-1 text-xl font-bold text-white">{item.artist}</h4>
-                    <p className="mt-2 text-xs leading-relaxed text-white/95">{item.vibe}</p>
-                  </div>
-                </div>
-
-                <div className="border-t border-white/20 px-5 pb-5 pt-3">
-                  <span className="text-[11px] font-semibold text-white/85">Öne Çıkanlar:</span>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {item.songs.map((song) => (
-                      <span
-                        key={song}
-                        className="rounded-lg border border-white/25 bg-white/10 px-2.5 py-1 text-xs text-white"
-                      >
-                        {song}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    }
-
-    if (activeFolder.id === "diziler") {
-      return <HorizontalMediaCarousel items={SERIES_DATA} accentColor="emerald" />;
-    }
-
-    if (activeFolder.id === "filmler") {
-      return <Filmler />;
-    }
-
-    if (activeFolder.id === "hakkimda") {
-      return (
-        <div className="space-y-6">
-          <div className="real-card glass-text rounded-2xl p-6 text-white">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-              <span className="inline-flex items-center gap-1 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-white">
-                <MapPin className="h-3.5 w-3.5 text-amber-300" />
-                Aslen Ağrılı • İzmir'de Yaşıyor
-              </span>
-              <span className="rounded-full border border-white/30 bg-white/10 px-3 py-1 text-white">
-                21 Yaşında
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/45 bg-red-500/30 px-3 py-1 text-amber-200">
-                <Trophy className="h-3.5 w-3.5" /> Galatasaraylı
-              </span>
-            </div>
-
-            <h3 className="mt-4 text-2xl font-bold">Merhaba, ben Muhammed Faruk Köçer.</h3>
-            <p className="mt-3 text-sm sm:text-base leading-relaxed text-white">
-              21 yaşındayım, aslen Ağrılıyım. İstanbul Üniversitesi-Cerrahpaşa'da Kontrol ve Otomasyon Teknolojisi okudum, iş için İzmir'e geldim. Şimdi Vegevital Tarım'da otomasyon teknikeriyim: seranın iklimi, sulaması ve CO₂'si benim işim.
-            </p>
-            <p className="mt-3 text-sm sm:text-base leading-relaxed text-white/95">
-              Gündüzleri PLC ve SCADA ile uğraşıyorum. İş bitince müzik, film, dizi ve spor var, bir de Galatasaray maçları. Bu siteyi öğrendiklerimi denemek ve sevdiğim şeyleri tek yerde toplamak için yaptım. Gezerken bir şey hoşuna giderse ya da bir önerin varsa Mesaj Bırak kısmından yaz.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="real-card glass-text rounded-2xl p-4 text-white">
-              <span className="text-xs font-semibold text-amber-300">Memleket & Şehir</span>
-              <h4 className="mt-1 font-bold">Ağrı & İzmir</h4>
-              <p className="mt-1 text-xs text-white/90">
-                Memleketim Ağrı. Üniversiteyi İstanbul'da okudum, şimdi İzmir'deyim.
-              </p>
-            </div>
-            <div className="real-card glass-text rounded-2xl p-4 text-white">
-              <span className="text-xs font-semibold text-amber-300">Takım</span>
-              <h4 className="mt-1 font-bold">Galatasaray</h4>
-              <p className="mt-1 text-xs text-white/90">
-                Çocukluktan beri Galatasaraylıyım. Maç günü başka plan yapmam.
-              </p>
-            </div>
-            <div className="real-card glass-text rounded-2xl p-4 text-white">
-              <span className="text-xs font-semibold text-sky-300">Hedef</span>
-              <h4 className="mt-1 font-bold">Kendi Sistemlerimi Kurmak</h4>
-              <p className="mt-1 text-xs text-white/90">
-                Sahada öğrendiklerimi yazılımla birleştirip kendi otomasyon sistemlerimi kurmak. İlk adımı EC/pH ünitesi.
-              </p>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    return (
-      <div className="mx-auto max-w-xl">
-        <div className="real-card glass-text rounded-2xl p-6 text-white">
-          <h3 className="text-xl font-bold">Anonim Not Bırak</h3>
-          <p className="mt-1.5 text-xs sm:text-sm text-white/95">
-            İsim veya e-posta yazmak zorunda değilsin. Düşünceni, bir film/şarkı önerini ya da selamını doğrudan bana iletebilirsin.
-          </p>
-
-          {noteStatus === "sent" ? (
-            <div className="mt-6 flex flex-col items-center rounded-2xl border border-emerald-300/45 bg-emerald-500/25 p-6 text-center">
-              <CheckCircle2 className="h-10 w-10 text-emerald-300" />
-              <h4 className="mt-3 font-bold">Mesajın Bana Ulaştı!</h4>
-              <p className="mt-1 text-xs text-white">
-                Notun doğrudan e-posta kutuma düştü. Teşekkürler!
-              </p>
-              <button
-                onClick={() => setNoteStatus("idle")}
-                className="mt-4 rounded-xl border border-white/35 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer"
-              >
-                Yeni Mesaj Yaz
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleSendNote} className="mt-5 space-y-4">
-              <textarea
-                rows={5}
-                required
-                value={noteText}
-                onChange={(e) => setNoteText(e.target.value)}
-                placeholder="Buraya istediğin her şeyi yazabilirsin (tamamen anonim)..."
-                className="w-full rounded-xl border border-white/30 bg-black/35 p-4 text-sm text-white placeholder-white/70 focus:border-sky-300/65 focus:outline-none"
-              />
-
-              {noteStatus === "error" && <p className="text-xs text-rose-300">{noteErrorMsg}</p>}
-
-              <button
-                type="submit"
-                disabled={noteStatus === "sending"}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-sky-300/50 bg-sky-500/80 px-5 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-sky-500 disabled:opacity-50 cursor-pointer"
-              >
-                <Send className="h-4 w-4" />
-                <span>{noteStatus === "sending" ? "Gönderiliyor..." : "Anonim Olarak Gönder"}</span>
-              </button>
-            </form>
-          )}
-        </div>
-      </div>
-    );
   };
 
   const activeTheme = activeFolder ? FOLDER_THEMES[activeFolder.id] || FOLDER_THEMES.kariyer : null;
@@ -2963,7 +1779,6 @@ export default function App() {
               }}
               className="real-window relative flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden border text-white sm:h-[min(92dvh,900px)] sm:rounded-3xl"
             >
-              {activeFolder.id !== "filmler" && <FolderThemeBackdrop folderId={activeFolder.id} />}
 
               <div
                 style={{ backgroundColor: activeTheme.headerBg }}
@@ -2978,7 +1793,7 @@ export default function App() {
                 </button>
 
                 <div className="flex items-center gap-2.5">
-                  <activeFolder.icon className={`h-5 w-5 ${activeFolder.iconColor} drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]`} />
+                  <activeFolder.icon className="h-5 w-5" style={{ color: activeFolder.id === "mesaj" ? "#f1e2bd" : activeTheme.accent }} />
                   <h2 className="text-sm font-bold tracking-wide sm:text-lg">
                     {activeFolder.title}
                   </h2>
