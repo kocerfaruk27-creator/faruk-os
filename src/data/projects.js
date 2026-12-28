@@ -7,6 +7,7 @@ export const PROJECTS = [
     desc: "PLC tabanlı otomatik dozajlama ve vana kontrol mimarisi.",
     status: "Tasarım ve test aşamasında",
     parts: [],
+    video: { src: "/tanitim/ec-ph.mp4", poster: "/tanitim/ec-ph.webp" },
   },
   {
     id: "iot",

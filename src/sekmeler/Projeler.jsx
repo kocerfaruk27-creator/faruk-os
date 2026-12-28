@@ -9,7 +9,7 @@ const RESIM = {
   farukos: <div className="pr-os"><b>Faruk OS</b><i /><i /><i /><i /><i /></div>,
 };
 
-const Projeler = ({ onScene, ...iletisim }) => (
+const Projeler = ({ onScene, onVideo, ...iletisim }) => (
   <div className="sekme sk-projeler">
     <p className="sk-giris">Üzerinde çalıştığım üç proje. Sahnesini açınca nasıl çalıştığını kaydırarak izleyebilirsin.</p>
     {PROJECTS.map((p, i) => (
@@ -20,7 +20,10 @@ const Projeler = ({ onScene, ...iletisim }) => (
           <p>{p.desc}</p>
           {p.parts.length > 0 && <p className="pr-parca">{p.parts.join(", ")}</p>}
           <p className="pr-durum">{p.status}</p>
-          <button type="button" className="sk-dugme" onClick={() => onScene(i)}>Sahnesini izle</button>
+          <div className="pr-dugmeler">
+            {p.video && <button type="button" className="sk-dugme" onClick={() => onVideo(p)}>Tanıtım videosunu izle</button>}
+            <button type="button" className={`sk-dugme ${p.video ? "is-cizgi" : ""}`} onClick={() => onScene(i)}>Sahnesini izle</button>
+          </div>
         </div>
       </article>
     ))}

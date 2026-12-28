@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import IntroFlower from "./components/IntroFlower";
 import { RecordConsole } from "./components/Turntable";
 import World from "./components/World";
+import TanitimVideo from "./components/TanitimVideo";
 import ProjeTanitim from "./components/ProjeTanitim";
 import Filmler from "./components/Filmler";
 import Kariyer from "./sekmeler/Kariyer";
@@ -436,6 +437,8 @@ export default function App() {
   const [islandOpen, setIslandOpen] = useState(false);
   const [boostSnow, setBoostSnow] = useState(false);
   const [zenMode, setZenMode] = useState(false);
+  const [videoProje, setVideoProje] = useState(null);
+  const muzikDonsunRef = useRef(false);
 
   const [gravityMode, setGravityMode] = useState(false);
   const [initialPhysicsRects, setInitialPhysicsRects] = useState([]);
@@ -599,7 +602,7 @@ export default function App() {
     };
   }, [entered]);
 
-  const scrollLocked = !entered || !!activeFolder || spotlightOpen || gravityMode;
+  const scrollLocked = !entered || !!activeFolder || !!videoProje || spotlightOpen || gravityMode;
   useEffect(() => {
     document.documentElement.classList.toggle("kilit", scrollLocked);
     if (scrollLocked) pageLenisRef.current?.stop();
@@ -655,6 +658,7 @@ export default function App() {
   }, []);
 
   const actionsRef = useRef({});
+  const videoFromWorld = useCallback((project) => actionsRef.current.video(project), []);
   const openFromWorld = useCallback((id) => actionsRef.current.open(id), []);
   const selectFromWorld = useCallback((track) => actionsRef.current.select(track), []);
 
@@ -734,17 +738,8 @@ export default function App() {
     const id = sound.play();
     soundIdRef.current = id;
     sound.volume(from, id);
-    if (sound.playing(id)) {
-      sound.fade(from, 0.35, fadeMs, id);
-    } else {
-      sound.once(
-        "play",
-        () => {
-          sound.fade(from, 0.35, fadeMs, id);
-        },
-        id
-      );
-    }
+    // Ses gerçekten başlayınca yükselt; hemen istenirse Howler sırada bekletip sessiz bırakıyor
+    sound.once("play", () => sound.fade(from, 0.35, fadeMs, id), id);
     setMusicPlaying(true);
   };
 
@@ -935,7 +930,20 @@ export default function App() {
     setActiveFolder(null);
   };
 
+  // Video açılınca müzik susar, kapanınca çalıyorduysa geri gelir
+  const openVideo = (project) => {
+    muzikDonsunRef.current = musicPlaying;
+    if (musicPlaying) stopMusicSmoothly();
+    setVideoProje(project);
+  };
+  const closeVideo = () => {
+    setVideoProje(null);
+    if (muzikDonsunRef.current) startMusicSmoothly();
+    muzikDonsunRef.current = false;
+  };
+
   actionsRef.current = {
+    video: openVideo,
     open: (id) => openFolder(FOLDERS.find((f) => f.id === id)),
     select: selectSpecificTrack,
   };
@@ -1121,6 +1129,7 @@ export default function App() {
         return (
           <Projeler
             {...iletisim}
+            onVideo={openVideo}
             onScene={(i) => {
               closeFolder();
               setTimeout(() => scrollToProjects(i), 250);
@@ -1660,6 +1669,7 @@ export default function App() {
       {entered && (
         <World
           onOpen={openFromWorld}
+          onVideo={videoFromWorld}
           tracks={availableTracks}
           currentTrack={currentTrack}
           onSelectTrack={selectFromWorld}
@@ -1853,6 +1863,8 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {videoProje && <TanitimVideo project={videoProje} onClose={closeVideo} />}
     </div>
   );
 }

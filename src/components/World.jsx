@@ -11,11 +11,14 @@ gsap.registerPlugin(ScrollTrigger);
 
 const [SERA, IOT, OS] = PROJECTS;
 
-const SceneCopy = ({ project, onOpen, note }) => (
+const SceneCopy = ({ project, onOpen, onVideo, note }) => (
   <div className="scene-copy">
     <h2>{project.title}</h2>
     <p>{project.desc}</p>
     {project.parts.length > 0 && <p className="scene-parts">{project.parts.join(", ")}</p>}
+    {project.video && (
+      <button type="button" className="btn-cream scene-video" onClick={() => onVideo(project)}>Tanıtım videosunu izle</button>
+    )}
     <div className="scene-foot">
       <span>{project.status}</span>
       <button type="button" onClick={() => onOpen("projelerim")}>
@@ -190,7 +193,7 @@ const Strip = ({ items, className }) => (
   </div>
 );
 
-const World = ({ onOpen, tracks, currentTrack, onSelectTrack }) => {
+const World = ({ onOpen, onVideo, tracks, currentTrack, onSelectTrack }) => {
   const rootRef = useRef(null);
   const discRef = useRef(null);
   const phone = usePhone();
@@ -352,13 +355,13 @@ const World = ({ onOpen, tracks, currentTrack, onSelectTrack }) => {
 
       {phone ? (
         <section key="dikey" className="s-sera is-dikey" id="sahne-projeler">
-          <SceneCopy project={SERA} onOpen={onOpen} note="Çizim temsilidir." />
+          <SceneCopy project={SERA} onOpen={onOpen} onVideo={onVideo} note="Çizim temsilidir." />
           <SeraDikey />
         </section>
       ) : (
         <section key="yatay" className="s-sera" id="sahne-projeler">
           <div className="stage">
-            <SceneCopy project={SERA} onOpen={onOpen} note="Çizim temsilidir." />
+            <SceneCopy project={SERA} onOpen={onOpen} onVideo={onVideo} note="Çizim temsilidir." />
             <div className="sera-pan"><Greenhouse /></div>
           </div>
         </section>
