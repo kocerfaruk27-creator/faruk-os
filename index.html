@@ -13,10 +13,12 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500..800&family=Hanken+Grotesk:wght@400..700&display=swap"
     />
 
-    <title>Faruk Köçer • Faruk OS</title>
+    <title>Faruk Köçer | Otomasyon Teknikeri</title>
+    <link rel="canonical" href="https://farukkocer.com.tr/" />
+    <meta name="author" content="Muhammed Faruk Köçer" />
     <meta
       name="description"
-      content="Muhammed Faruk Köçer — Otomasyon Teknikeri, PLC & SCADA, müzik arşivi, film/dizi akışı ve interaktif Faruk OS masaüstü deneyimi."
+      content="Faruk Köçer (Muhammed Faruk Köçer) kişisel sitesi. İzmir'de otomasyon teknikeri. PLC ve SCADA projeleri, kariyeri, müzik, film ve dizi arşivi."
     />
 
     <!-- Open Graph (WhatsApp, Instagram, LinkedIn) -->
@@ -39,9 +41,52 @@
       content="Otomasyon & SCADA dünyam, plak çalarım, film/dizi arşivim ve interaktif masaüstüm."
     />
     <meta name="twitter:image" content="https://farukkocer.com.tr/og-image.jpg" />
+
+    <!-- Arama motorlarına: bu site kimin -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://farukkocer.com.tr/#site",
+            "url": "https://farukkocer.com.tr/",
+            "name": "Faruk Köçer",
+            "alternateName": "Faruk OS",
+            "inLanguage": "tr"
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://farukkocer.com.tr/#sayfa",
+            "url": "https://farukkocer.com.tr/",
+            "name": "Faruk Köçer",
+            "inLanguage": "tr",
+            "isPartOf": { "@id": "https://farukkocer.com.tr/#site" },
+            "mainEntity": { "@id": "https://farukkocer.com.tr/#faruk" }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://farukkocer.com.tr/#faruk",
+            "name": "Faruk Köçer",
+            "alternateName": ["Muhammed Faruk Köçer", "Faruk Kocer"],
+            "url": "https://farukkocer.com.tr/",
+            "jobTitle": "Otomasyon Teknikeri",
+            "alumniOf": { "@type": "CollegeOrUniversity", "name": "İstanbul Üniversitesi-Cerrahpaşa" },
+            "knowsAbout": ["PLC", "SCADA", "Modbus RTU", "AC motor sürücüleri"],
+            "sameAs": ["https://www.linkedin.com/in/farukkocer/", "https://boxd.it/nouvT"]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Faruk Köçer</h1>
+      <p>Merhaba, ben Muhammed Faruk Köçer. Otomasyon teknikeriyim, İzmir'de yaşıyorum. İstanbul Üniversitesi-Cerrahpaşa'da Kontrol ve Otomasyon Teknolojisi okudum.</p>
+      <p>PLC, SCADA ve motor sürücüleriyle çalışıyorum.</p>
+      <p><a href="https://www.linkedin.com/in/farukkocer/">LinkedIn profilim</a></p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

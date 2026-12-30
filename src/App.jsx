@@ -636,10 +636,6 @@ export default function App() {
   const selectFromWorld = useCallback((track) => actionsRef.current.select(track), []);
 
   useEffect(() => {
-    document.title = "Faruk OS — Kişisel Dijital Masaüstü";
-  }, []);
-
-  useEffect(() => {
     const timer = setInterval(() => {
       const next = new Date();
       // Sayfa her saniye değil, yalnızca dakika değişince yenilensin
