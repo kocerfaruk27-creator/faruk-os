@@ -8,6 +8,7 @@ export const PROJECTS = [
     status: "Tasarım ve test aşamasında",
     parts: [],
     video: { src: "/tanitim/ec-ph.mp4", poster: "/tanitim/ec-ph.webp" },
+    not: "/notlar/ec-ph-dozaj",
   },
   {
     id: "iot",

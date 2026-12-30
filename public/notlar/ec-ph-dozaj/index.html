@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>S7-1200 ile EC/pH dozaj otomasyonunu nasıl programladım | Faruk Köçer</title>
+    <meta name="description" content="S7-1200, KTP900 ve SCL ile yazdığım EC/pH dozaj programı: durum makinesi, orantılı doz, patlak hortumu bulan arıza tespiti ve pompa kilitleri. Kodlarıyla." />
+    <link rel="canonical" href="https://farukkocer.com.tr/notlar/ec-ph-dozaj" />
+    <meta name="author" content="Muhammed Faruk Köçer" />
+    <meta name="theme-color" content="#0f0c09" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://farukkocer.com.tr/notlar/ec-ph-dozaj" />
+    <meta property="og:title" content="S7-1200 ile EC/pH dozaj otomasyonunu nasıl programladım" />
+    <meta property="og:description" content="S7-1200, KTP900 ve SCL ile yazdığım EC/pH dozaj programı: durum makinesi, orantılı doz, patlak hortumu bulan arıza tespiti ve pompa kilitleri. Kodlarıyla." />
+    <meta property="og:image" content="https://farukkocer.com.tr/notlar/ec-ph-dozaj/kapak.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500..800&family=Hanken+Grotesk:wght@400..700&display=swap" />
+    <link rel="stylesheet" href="/notlar/not.css" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "S7-1200 ile EC/pH dozaj otomasyonunu nasıl programladım", "description": "S7-1200, KTP900 ve SCL ile yazdığım EC/pH dozaj programı: durum makinesi, orantılı doz, patlak hortumu bulan arıza tespiti ve pompa kilitleri. Kodlarıyla.", "inLanguage": "tr", "datePublished": "2026-12-30", "dateModified": "2026-12-30", "image": "https://farukkocer.com.tr/notlar/ec-ph-dozaj/kapak.jpg", "mainEntityOfPage": "https://farukkocer.com.tr/notlar/ec-ph-dozaj", "author": {"@type": "Person", "@id": "https://farukkocer.com.tr/#faruk", "name": "Faruk Köçer", "url": "https://farukkocer.com.tr/"}}</script>
+    <script defer src="/_vercel/insights/script.js"></script>
+  </head>
+  <body>
+    <header class="ust"><a href="/">Faruk Köçer</a><a href="/notlar">Notlar</a></header>
+    <main>
+      <article>
+        <h1>S7-1200 ile EC/pH dozaj otomasyonunu nasıl programladım</h1>
+        <p class="kunye">Faruk Köçer, <time datetime="2026-12-30">30 Aralık 2026</time></p>
+        <div class="giris">
+          <div>
+            <p>Pompa çalışıyor ama gübre tanka gitmiyor, çünkü hortum patlamış. Yalnızca pompanın çalıştığına bakan bir program bunu fark etmez.</p>
+            <p>Bu projede fark eden bir program yazmak istedim. PLC S7-1200, ekran KTP900. Programı TIA Portal V21'de SCL ile yazdım: 2.439 satır, 7 fonksiyon bloğu, 13 veri tipi ve 32 alarm.</p>
+          </div>
+          <video controls playsinline preload="none" poster="/tanitim/ec-ph.webp" src="/tanitim/ec-ph.mp4" aria-label="EC/pH dozaj otomasyonu tanıtım videosu"></video>
+        </div>
+        <div class="govde">
+          <h2>Patlak hortumu bulmak</h2>
+          <p>Program her pompanın dozundan sonra EC'nin tepkisine bakıyor. Pompa yeterince çalıştı, EC artmadı, ama diğer pompada arttıysa sorun bu hattadır.</p>
+          <figure>
+            <svg viewBox="0 0 420 200" role="img" aria-label="A dozundan sonra EC artmıyor, B dozundan sonra artıyor">
+              <path d="M20 160H400" stroke="#efe3c6" stroke-opacity=".25" />
+              <path d="M110 30V160M250 30V160" stroke="#efe3c6" stroke-opacity=".25" stroke-dasharray="3 5" />
+              <path d="M20 130H110C150 130 160 88 200 86H250C290 86 300 46 340 44H400" fill="none" stroke="#efe3c6" stroke-opacity=".55" stroke-width="2" stroke-dasharray="6 6" />
+              <path d="M20 130H250C290 130 300 90 340 88H400" fill="none" stroke="#ff7d6c" stroke-width="3.500" stroke-linecap="round" />
+              <text x="110" y="184" text-anchor="middle" fill="#8cc07a">A verildi</text>
+              <text x="250" y="184" text-anchor="middle" fill="#c0a5f3">B verildi</text>
+              <text x="400" y="32" text-anchor="end" fill="#efe3c6">beklenen EC</text>
+              <text x="400" y="112" text-anchor="end" fill="#ff7d6c">ölçülen EC</text>
+            </svg>
+            <figcaption>Mantığın çizimi: A'dan sonra değer yerinde sayıyor, B'den sonra artıyor. Arıza A hattında.</figcaption>
+          </figure>
+          <pre tabindex="0" aria-label="SCL kodu"><code><span class="y">// Her pompanın EC'ye etkisi ayrı toplanır</span>
+#arRise[#iPump] := #arRise[#iPump] + #rEcActual - #rEcStart;
+#iOther := 3 - #iPump;
+
+#axNoResponse[#iPump] := #atRun[#iPump] &gt;= #tEnoughDose
+    <span class="k">AND</span> #arRise[#iPump]  &lt;  #rMinResponse
+    <span class="k">AND</span> #arRise[#iOther] &gt;= #rMinResponse;</code></pre>
+          <p>Bu durumda sistem duruyor ve operatör ekranda şunu görüyor:</p>
+          <p class="alarm">ALARM 20: Pompa A arızası veya hortum patlak</p>
+
+          <h2>Dozu farka göre ayarlamak</h2>
+          <p>Verilen doz tanka karışana kadar ölçüm gecikiyor. O yüzden sürekli PID yerine ver, bekle, ölç mantığı kurdum. Hedefe yaklaştıkça doz küçülüyor. Fazla gübre tanktan geri alınamadığı için süreye bir üst sınır koydum.</p>
+          <pre tabindex="0" aria-label="SCL kodu"><code><span class="y">// Kalan farkla orantılı doz süresi</span>
+#rEcError := #rEcSetpoint - #rEcActual;
+
+<span class="k">IF</span> #rEcError &gt; 0.0 <span class="k">THEN</span>
+    #rDoseMs := #rEcKp * #rEcError / 100.0 * #rDeadTimeMs;
+    #rDoseMs := <span class="k">LIMIT</span>(MN := 0.0, IN := #rDoseMs, MX := #rMaxMs);
+
+    <span class="y">// Dozu reçetedeki orana göre A ve B'ye böl</span>
+    #rShareA := #rDoseMs * #rRatioA / 100.0;
+    #rShareB := #rDoseMs - #rShareA;
+<span class="k">END_IF</span>;</code></pre>
+
+          <h2>Pompa neden çalışmıyor?</h2>
+          <p>Bu sorunun tek bir cevabı olsun ve operatör onu görsün istedim. Birden fazla sebep varsa önce kök neden gösteriliyor. Manuel mod da bu kilitleri aşamıyor.</p>
+          <pre tabindex="0" aria-label="SCL kodu"><code><span class="y">// Öncelik sırası: kök neden önce gösterilir</span>
+<span class="k">IF</span> <span class="k">NOT</span> #xEStopOk <span class="k">THEN</span>
+    #iReason := 1;      <span class="y">// Acil stop</span>
+<span class="k">ELSIF</span> #xPumpFault <span class="k">THEN</span>
+    #iReason := 4;      <span class="y">// Pompa arızası</span>
+<span class="k">ELSIF</span> <span class="k">NOT</span> #xLevelOk <span class="k">THEN</span>
+    #iReason := 2;      <span class="y">// Tank seviyesi düşük</span>
+<span class="k">ELSIF</span> <span class="k">NOT</span> #xFlowOk <span class="k">THEN</span>
+    #iReason := 3;      <span class="y">// Akış yok</span>
+<span class="k">ELSE</span>
+    #iReason := 0;      <span class="y">// Çalışabilir</span>
+<span class="k">END_IF</span>;
+
+#xInterlocked := #iReason &lt;&gt; 0;</code></pre>
+
+          <h2>Programın iskeleti</h2>
+          <p>Kod yazmadan önce prosesi bir durum makinesine döktüm:</p>
+          <ul class="adimlar"><li>Dolum</li><li>Dozaj</li><li>Sulama</li><li>Yıkama</li><li class="ar">Arıza</li></ul>
+          <p>Sensör, pompa, vana ve reçete için ayrı UDT'ler yaptım, hepsini üç DB'de topladım. M&nbsp;biti kullanmadım.</p>
+          <p>Ölçekleme, güvenlik, dozaj, pompa ve reçete ayrı FB'lerde duruyor. Ana blok hepsini 100&nbsp;ms'lik OB30'dan yürütüyor.</p>
+          <p>KTP900 için 6 ekran hazırladım. Renkleri yalnızca çalışan cihaz ve alarm için kullandım.</p>
+
+          <h2>Donanım olmadan test</h2>
+          <p>Elimde donanım yoktu. Tankı, karışma gecikmesini ve arızaları PLC'nin içinde modelleyen bir simülasyon bloğu yazdım. Ana çevrimi PLCSIM'de, arıza senaryolarını yazılım modelinde denedim. Modelde 326 test var.</p>
+          <p>Yapay zekâdan da destek aldım. Sistem sahada henüz çalışmadı, sırada G/Ç eşlemesi var.</p>
+
+          <div class="alt">
+            <p>Sorun ya da önerin varsa bana yaz.</p>
+            <div class="dugmeler">
+              <a class="dugme" href="https://www.linkedin.com/in/farukkocer/" target="_blank" rel="noreferrer">LinkedIn'den yaz</a>
+              <a class="dugme cizgi" href="/">Siteyi gez</a>
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>

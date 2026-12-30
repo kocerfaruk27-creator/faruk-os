@@ -26,6 +26,7 @@ const Projeler = ({ onScene, onVideo, ...iletisim }) => (
             <div className="pr-dugmeler">
               {p.video && <button type="button" className="sk-dugme" onClick={() => onVideo(p)}>Tanıtım videosunu izle</button>}
               <button type="button" className="sk-dugme is-cizgi" onClick={() => onScene(i)}>Sahnesini izle</button>
+              {p.not && <a className="sk-dugme is-cizgi" href={p.not} target="_blank" rel="noopener">Nasıl programladım</a>}
             </div>
           </div>
         </article>
