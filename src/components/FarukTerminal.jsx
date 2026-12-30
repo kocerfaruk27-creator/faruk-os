@@ -20,10 +20,10 @@ const FarukTerminal = ({ onOpenFolderById, onActivateGravity }) => {
   useEffect(() => {
     if (termRef.current) {
       termRef.current.options.theme = {
-        background: "#050a08",
-        foreground: matrixSkin ? "#4ade80" : "#e2e8f0",
-        cursor: matrixSkin ? "#4ade80" : "#38bdf8",
-        selectionBackground: "rgba(56, 189, 248, 0.3)",
+        background: "#0b0906",
+        foreground: matrixSkin ? "#4ade80" : "#efe3c6",
+        cursor: matrixSkin ? "#4ade80" : "#ff9f5a",
+        selectionBackground: "rgba(255, 159, 90, 0.3)",
       };
     }
   }, [matrixSkin]);
@@ -33,13 +33,13 @@ const FarukTerminal = ({ onOpenFolderById, onActivateGravity }) => {
 
     const term = new XTerm({
       cursorBlink: true,
-      fontSize: 13,
+      fontSize: window.innerWidth < 640 ? 13 : 15,
       fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
       theme: {
-        background: "#050a08",
-        foreground: "#e2e8f0",
-        cursor: "#38bdf8",
-        selectionBackground: "rgba(56, 189, 248, 0.3)",
+        background: "#0b0906",
+        foreground: "#efe3c6",
+        cursor: "#ff9f5a",
+        selectionBackground: "rgba(255, 159, 90, 0.3)",
       },
     });
     termRef.current = term;
@@ -153,8 +153,8 @@ const FarukTerminal = ({ onOpenFolderById, onActivateGravity }) => {
   }, []);
 
   return (
-    <div className="mx-auto flex h-full max-w-4xl flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-base text-lime-200">
+    <div className="mx-auto flex h-full max-w-[1080px] flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-base text-[#efe3c6]">
         <span>Komut yaz ya da birine dokun.</span>
         <div className="flex flex-wrap gap-2">
           {["help", "whoami", "gravity", "matrix"].map((c) => (
@@ -162,7 +162,7 @@ const FarukTerminal = ({ onOpenFolderById, onActivateGravity }) => {
               key={c}
               type="button"
               onClick={() => runRef.current?.(c)}
-              className="rounded-md border border-lime-400/35 bg-lime-400/10 min-h-11 px-4 font-mono text-sm cursor-pointer"
+              className="ter-tus"
             >
               {c}
             </button>
@@ -172,7 +172,7 @@ const FarukTerminal = ({ onOpenFolderById, onActivateGravity }) => {
       <div
         ref={containerRef}
         onClick={() => termRef.current?.focus()}
-        className="min-h-[340px] flex-1 overflow-hidden rounded-2xl border border-lime-400/35 bg-[#050a08] p-3 shadow-2xl"
+        className="min-h-[340px] flex-1 overflow-hidden rounded-xl border border-[#efe3c6]/20 bg-[#0b0906] p-4"
       />
     </div>
   );

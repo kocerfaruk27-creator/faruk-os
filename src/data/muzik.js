@@ -2,7 +2,7 @@
 export const MUZIK = [
   {
     artist: "Adamlar",
-    image: "/images/adamlar.jpg",
+    image: "/kapak/adamlar.webp",
     category: "Yerli",
     genre: "Türkçe Alternatif Rock",
     vibe: "Sözleri direkt, ritmi sert. Gece vardiyalarının ve uzun yolların vazgeçilmezi.",
@@ -10,7 +10,7 @@ export const MUZIK = [
   },
   {
     artist: "Gorillaz",
-    image: "/images/gorillaz.jpg",
+    image: "/kapak/gorillaz.webp",
     category: "Yabancı",
     genre: "Alternatif / Elektronik / Trip-Hop",
     vibe: "Bas yürüyüşleri, karanlık atmosferi ve türler arası geçişleriyle bambaşka bir kafa.",
@@ -18,7 +18,7 @@ export const MUZIK = [
   },
   {
     artist: "Tame Impala",
-    image: "/images/tame-impala.jpg",
+    image: "/kapak/tame-impala.webp",
     category: "Yabancı",
     genre: "Psychedelic Pop / Rock",
     vibe: "Gece kulaklığı takıp yürürken zamanı yavaşlatan synth ve davul tonları.",
@@ -26,7 +26,7 @@ export const MUZIK = [
   },
   {
     artist: "Mor ve Ötesi",
-    image: "/images/mor-ve-otesi.jpg",
+    image: "/kapak/mor-ve-otesi.webp",
     category: "Yerli",
     genre: "Türkçe Rock",
     vibe: "Yıllar geçse de eskimeyen sözler, sağlam gitar riffleri ve sahne enerjisi.",
@@ -34,7 +34,7 @@ export const MUZIK = [
   },
   {
     artist: "Cem Karaca",
-    image: "/images/cem-karaca.jpg",
+    image: "/kapak/cem-karaca.webp",
     category: "Yerli",
     genre: "Anadolu Rock",
     vibe: "Sesiyle tüyleri diken diken eden, memleketin en güçlü rock efsanelerinden.",
@@ -42,7 +42,7 @@ export const MUZIK = [
   },
   {
     artist: "Barış Manço",
-    image: "/images/baris-manco.jpg",
+    image: "/kapak/baris-manco.webp",
     category: "Yerli",
     genre: "Anadolu Rock / Psychedelic",
     vibe: "Her şarkısında ayrı bir hikâye, ayrı bir bilgelik ve sıcak bir samimiyet var.",
@@ -50,7 +50,7 @@ export const MUZIK = [
   },
   {
     artist: "Erkin Koray",
-    image: "/images/erkin-koray.jpg",
+    image: "/kapak/erkin-koray.webp",
     category: "Yerli",
     genre: "Anadolu Rock / Saykodelik",
     vibe: "Elektro bağlaması ve tavizsiz tarzıyla bu topraklarda rock müziğin temel taşı.",
@@ -58,7 +58,7 @@ export const MUZIK = [
   },
   {
     artist: "Gazapizm",
-    image: "/images/gazapizm.jpg",
+    image: "/kapak/gazapizm.webp",
     category: "Yerli",
     genre: "Türkçe Rap / Hip-Hop",
     vibe: "Sokağın gerçeğini filtresiz anlatan kalem ve kemik gibi altyapılar.",
@@ -66,7 +66,7 @@ export const MUZIK = [
   },
   {
     artist: "Kayra",
-    image: "/images/kayra.jpg",
+    image: "/kapak/kayra.webp",
     category: "Yerli",
     genre: "Hikâyeci Rap / Lo-Fi",
     vibe: "Eski kaset kokusu, yağmurlu akşamlar ve insanın içine işleyen gerçekçi hikâyeler.",
@@ -74,7 +74,7 @@ export const MUZIK = [
   },
   {
     artist: "Ari Barokas",
-    image: "/images/ari-barokas.jpg",
+    image: "/kapak/ari-barokas.webp",
     category: "Yerli",
     genre: "Alternatif Rock",
     vibe: "Yalın, melankolik ve abartısız; gece geç saatlerde tek başına dinlemelik.",
@@ -82,7 +82,7 @@ export const MUZIK = [
   },
   {
     artist: "Son Feci Bisiklet",
-    image: "/images/son-feci-bisiklet.jpg",
+    image: "/kapak/son-feci-bisiklet.webp",
     category: "Yerli",
     genre: "Indie Rock / Alternatif",
     vibe: "Hem dingin hem huzursuz; kendine has vokaliyle hemen modunu yakalıyor.",
@@ -90,7 +90,7 @@ export const MUZIK = [
   },
   {
     artist: "Yaşlı Amca",
-    image: "/images/yasli-amca.jpg",
+    image: "/kapak/yasli-amca.webp",
     category: "Yerli",
     genre: "Indie Rock / Alternatif",
     vibe: "Sakin başlayan ama nakaratta içine çeken, samimi Ankara akşamları havası.",
@@ -98,7 +98,7 @@ export const MUZIK = [
   },
   {
     artist: "Dolu Kadehi Ters Tut",
-    image: "/images/dktt.jpg",
+    image: "/kapak/dktt.webp",
     category: "Yerli",
     genre: "Alternatif Rock / Indie Pop",
     vibe: "Bazen enerjik bazen ağır melankolik; o günkü moduma göre mutlaka bir karşılığı var.",
@@ -106,7 +106,7 @@ export const MUZIK = [
   },
   {
     artist: "Turkodi Roma",
-    image: "/images/turkodi.jpg",
+    image: "/kapak/turkodi.webp",
     category: "Yerli",
     genre: "Alternatif / Indie",
     vibe: "Kafayı boşaltmak istediğim anlarda açtığım, kendine has dingin bir atmosfer.",
@@ -114,7 +114,7 @@ export const MUZIK = [
   },
   {
     artist: "Sattas",
-    image: "/images/sattas.jpg",
+    image: "/kapak/sattas.webp",
     category: "Yerli",
     genre: "Reggae / Dub",
     vibe: "Stresi sıfırlayan baslar ve Ege güneşini hatırlatan rahatlatıcı ritimler.",
@@ -122,7 +122,7 @@ export const MUZIK = [
   },
   {
     artist: "Mansur Ark",
-    image: "/images/mansur-ark.jpg",
+    image: "/kapak/mansur-ark.webp",
     category: "Yerli",
     genre: "Türkçe Pop / Dance",
     vibe: "90'lar ve 2000'lerin enerjisini taşıyan, duyunca istemsizce mod yükselten klasikler.",
@@ -130,7 +130,7 @@ export const MUZIK = [
   },
   {
     artist: "Göksel",
-    image: "/images/goksel.jpg",
+    image: "/kapak/goksel.webp",
     category: "Yerli",
     genre: "Türkçe Pop / Retro",
     vibe: "Retro dokunuşlu düzenlemeler ve nostaljik Yeşilçam tadında güçlü bir ses.",
@@ -138,7 +138,7 @@ export const MUZIK = [
   },
   {
     artist: "Kalben",
-    image: "/images/kalben.jpg",
+    image: "/kapak/kalben.webp",
     category: "Yerli",
     genre: "Indie / Akustik",
     vibe: "İçten, filtresiz ve doğrudan kalbe dokunan akustik tınılar.",
@@ -146,7 +146,7 @@ export const MUZIK = [
   },
   {
     artist: "Kreş",
-    image: "/images/kres.jpg",
+    image: "/kapak/kres.webp",
     category: "Yerli",
     genre: "Alternatif Rock",
     vibe: "2000'ler Türkçe rock döneminin enerjik ve kendine özgü gruplarından.",
@@ -154,7 +154,7 @@ export const MUZIK = [
   },
   {
     artist: "Yaşar",
-    image: "/images/yasar.jpg",
+    image: "/kapak/yasar.webp",
     category: "Yerli",
     genre: "Türkçe Pop / Akustik",
     vibe: "Akdeniz akşamları hissiyatı veren, sıcak ve zamansız şarkılar.",
@@ -162,7 +162,7 @@ export const MUZIK = [
   },
   {
     artist: "Yalın",
-    image: "/images/yalin.jpg",
+    image: "/kapak/yalin.webp",
     category: "Yerli",
     genre: "Türkçe Pop",
     vibe: "Yıllardır çizgisini bozmayan, yalın ve akılda kalıcı melodiler.",
@@ -170,7 +170,7 @@ export const MUZIK = [
   },
   {
     artist: "Can Bonomo",
-    image: "/images/can-bonomo.jpg",
+    image: "/kapak/can-bonomo.webp",
     category: "Yerli",
     genre: "Alternatif / Indie Pop",
     vibe: "Edebi göndermeleri, neşeli ritimleri ve özgün tarzıyla keyifli bir dinleti.",
@@ -178,7 +178,7 @@ export const MUZIK = [
   },
   {
     artist: "Manifest",
-    image: "/images/manifest.jpg",
+    image: "/kapak/manifest.webp",
     category: "Yerli",
     genre: "Pop / R&B",
     vibe: "Modern prodüksiyon, yüksek tempo ve akıcı vokaller.",
@@ -186,7 +186,7 @@ export const MUZIK = [
   },
   {
     artist: "Arctic Monkeys",
-    image: "/images/arctic-monkeys.jpg",
+    image: "/kapak/arctic-monkeys.webp",
     category: "Yabancı",
     genre: "Indie Rock / Garage Rock",
     vibe: "Gece kahve yaparken açtığım, gitarı keskin şarkılar.",
@@ -194,7 +194,7 @@ export const MUZIK = [
   },
   {
     artist: "Radiohead",
-    image: "/images/radiohead.jpg",
+    image: "/kapak/radiohead.webp",
     category: "Yabancı",
     genre: "Alternatif Rock / Art Rock",
     vibe: "Derin, katmanlı ve her dinleyişte yeni bir detay yakalatan başyapıtlar.",
@@ -202,7 +202,7 @@ export const MUZIK = [
   },
   {
     artist: "Pink Floyd",
-    image: "/images/pink-floyd.jpg",
+    image: "/kapak/pink-floyd.webp",
     category: "Yabancı",
     genre: "Progressive Rock",
     vibe: "Gözleri kapatıp uzun gitar sololarında kaybolmak için tartışmasız zirve.",
@@ -210,7 +210,7 @@ export const MUZIK = [
   },
   {
     artist: "Daft Punk",
-    image: "/images/daft-punk.jpg",
+    image: "/kapak/daft-punk.webp",
     category: "Yabancı",
     genre: "Elektronik / French House",
     vibe: "Odaklanırken ya da gece geç saatlerde ritim ararken açılan kusursuz elektronik sesler.",
@@ -218,7 +218,7 @@ export const MUZIK = [
   },
   {
     artist: "Kavinsky",
-    image: "/images/kavinsky.jpg",
+    image: "/kapak/kavinsky.webp",
     category: "Yabancı",
     genre: "Synthwave / Outrun",
     vibe: "Drive filminin gece ışıklarını ve boş otoyol hissini doğrudan kulaklığa taşıyor.",
@@ -226,7 +226,7 @@ export const MUZIK = [
   },
   {
     artist: "The Strokes",
-    image: "/images/the-strokes.jpg",
+    image: "/kapak/the-strokes.webp",
     category: "Yabancı",
     genre: "Indie Rock / Post-Punk Revival",
     vibe: "Rahat, çabasız ama enerjisi hep yerinde duran temiz rock şarkıları.",

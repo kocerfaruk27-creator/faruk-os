@@ -268,20 +268,6 @@ const DESKTOP_ITEMS = [
   },
 ];
 
-// Her sekmenin kendi rengi
-const FOLDER_THEMES = {
-  kariyer: { bg: "#24150d", border: "#f3a86d55", accent: "#f3a86d", headerBg: "#1b0f08" },
-  projelerim: { bg: "#10271e", border: "#a9d98f55", accent: "#a9d98f", headerBg: "#0b1c15" },
-  muzikler: { bg: "#2e0d19", border: "#ff9dab55", accent: "#ff9dab", headerBg: "#220812" },
-  diziler: { bg: "#0b2b30", border: "#86dfd555", accent: "#86dfd5", headerBg: "#071f23" },
-  filmler: { bg: "#0c1230", border: "#9db1f555", accent: "#9db1f5", headerBg: "#090d24" },
-  hakkimda: { bg: "#57101a", border: "#ffc43655", accent: "#ffc436", headerBg: "#420a12" },
-  mesaj: { bg: "#d8c59a", border: "#6b4a2255", accent: "#6b4a22", headerBg: "#3a2917" },
-  kelime: { bg: "#24133f", border: "#cdb5ff55", accent: "#cdb5ff", headerBg: "#1a0d30" },
-  terminal: { bg: "#07110c", border: "#86d59255", accent: "#86d592", headerBg: "#050c08" },
-};
-
-
 const FORTUNE_MESSAGES = [
   "Beklediğin haber, tam da umudunu kestiğin anda gelebilir.",
   "Küçük bir cesaret, büyük bir değişimin ilk adımı olacak.",
@@ -553,6 +539,7 @@ export default function App() {
     if (!activeFolder || activeFolder.id === "terminal") return;
     if (!modalScrollRef.current || !modalContentRef.current) return;
 
+    modalScrollRef.current.scrollTop = 0;
     const lenis = new Lenis({
       wrapper: modalScrollRef.current,
       content: modalContentRef.current,
@@ -1156,8 +1143,6 @@ export default function App() {
     }
   };
 
-  const activeTheme = activeFolder ? FOLDER_THEMES[activeFolder.id] || FOLDER_THEMES.kariyer : null;
-
   return (
     <div className="faruk-os relative min-h-[100svh] w-full overflow-x-clip select-none text-white">
       <style>{`
@@ -1178,25 +1163,6 @@ export default function App() {
           text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 14px rgba(0, 0, 0, 0.45);
         }
 
-        .real-glass {
-          -webkit-backdrop-filter: none !important;
-          backdrop-filter: none !important;
-        }
-        .real-glass-night {
-          background: linear-gradient(130deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.02) 26%, rgba(8,14,22,0.12) 60%, rgba(255,255,255,0.04) 100%);
-          border: 1px solid rgba(255,255,255,0.28);
-          border-top-color: rgba(255,255,255,0.68);
-          border-left-color: rgba(255,255,255,0.50);
-          box-shadow: 0 18px 42px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.52), inset 1px 0 0 rgba(255,255,255,0.24);
-        }
-        .real-glass-day {
-          background: linear-gradient(130deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.03) 26%, rgba(255,255,255,0.01) 60%, rgba(255,255,255,0.06) 100%);
-          border: 1px solid rgba(255,255,255,0.42);
-          border-top-color: rgba(255,255,255,0.82);
-          border-left-color: rgba(255,255,255,0.62);
-          box-shadow: 0 14px 36px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.68), inset 1px 0 0 rgba(255,255,255,0.34);
-        }
-
         .real-folder {
           -webkit-backdrop-filter: none !important;
           backdrop-filter: none !important;
@@ -1213,64 +1179,32 @@ export default function App() {
           border-color: rgba(255,255,255,0.62);
           box-shadow: 0 18px 36px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.72);
         }
-        .real-folder-day {
-          background: linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.03) 32%, rgba(255,255,255,0.01) 70%, rgba(255,255,255,0.08) 100%);
-          border: 1px solid rgba(255,255,255,0.42);
-          border-top-color: rgba(255,255,255,0.80);
-          border-left-color: rgba(255,255,255,0.60);
-          box-shadow: 0 12px 26px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.64);
-        }
-        .real-folder-day:hover {
-          background: linear-gradient(135deg, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0.06) 35%, rgba(255,255,255,0.03) 70%, rgba(255,255,255,0.12) 100%);
-          border-color: rgba(255,255,255,0.78);
-        }
-
-        .real-card {
-          background: linear-gradient(145deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.025) 100%);
-          border: 1px solid rgba(255,255,255,0.16);
-          border-top-color: rgba(255,255,255,0.30);
-          box-shadow: 0 14px 34px rgba(0,0,0,0.34);
-        }
-        .real-card:hover {
-          border-color: rgba(255,255,255,0.32);
-          background: linear-gradient(145deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.04) 100%);
-        }
-
-        .real-dock {
-          -webkit-backdrop-filter: none !important;
-          backdrop-filter: none !important;
-          background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 45%, rgba(8,14,22,0.14) 100%);
-          border: 1px solid rgba(255,255,255,0.34);
-          border-top-color: rgba(255,255,255,0.72);
-          box-shadow: 0 16px 38px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.56);
-        }
-
         .real-window {
-          box-shadow: 0 32px 90px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.28);
+          box-shadow: 0 28px 70px rgba(0,0,0,0.6);
         }
         .real-window-night {
-          background: linear-gradient(145deg, #0c121b 0%, #111926 100%);
-          border: 1px solid rgba(255,255,255,0.28);
+          background: #17120d;
+          border: 1px solid rgba(239,227,198,0.22);
         }
 
         .driver-popover {
-          background: #0d1520 !important;
-          color: #f8fafc !important;
-          border: 1px solid rgba(56, 189, 248, 0.45) !important;
-          border-radius: 18px !important;
+          background: #17120d !important;
+          color: #efe3c6 !important;
+          border: 1px solid rgba(239, 227, 198, 0.25) !important;
+          border-radius: 14px !important;
           box-shadow: 0 24px 60px rgba(0,0,0,0.75) !important;
         }
         .driver-popover-title {
-          color: #38bdf8 !important;
+          color: #ffb26b !important;
           font-weight: 700 !important;
         }
         .driver-popover-description {
-          color: #e2e8f0 !important;
+          color: #efe3c6 !important;
         }
         .driver-popover-footer button {
-          background: #1e293b !important;
-          color: #fff !important;
-          border: 1px solid rgba(255,255,255,0.2) !important;
+          background: #efe3c6 !important;
+          color: #17120d !important;
+          border: 1px solid rgba(239,227,198,0.4) !important;
           text-shadow: none !important;
           border-radius: 8px !important;
         }
@@ -1337,7 +1271,7 @@ export default function App() {
               >
                 <div className="flex items-center justify-between border-b border-white/25 pb-2.5">
                   <div className="flex items-center gap-2">
-                    <Terminal className="h-4 w-4 text-sky-300" />
+                    <Terminal className="h-4 w-4 text-[#ffb26b]" />
                     <span className="text-xs font-bold tracking-wide">Hızlı Kontrol Merkezi</span>
                   </div>
                   <span className="text-[10px] text-white/85">İzmir • Aktif</span>
@@ -1533,7 +1467,7 @@ export default function App() {
               className="real-window real-window-night glass-text w-full max-w-lg overflow-hidden rounded-3xl text-white"
             >
               <div className="flex items-center gap-3 border-b border-white/25 px-4 py-3.5">
-                <Search className="h-5 w-5 text-sky-300" />
+                <Search className="h-5 w-5 text-[#ffb26b]" />
                 <input
                   autoFocus
                   type="text"
@@ -1560,7 +1494,7 @@ export default function App() {
                       <div className="truncate text-sm font-semibold text-white">{res.label}</div>
                       <div className="truncate text-xs text-white/85">{res.sub}</div>
                     </div>
-                    <span className="shrink-0 rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold text-sky-200">
+                    <span className="shrink-0 rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#ffcf9e]">
                       {res.badge}
                     </span>
                   </button>
@@ -1689,100 +1623,49 @@ export default function App() {
       )}
 
       <AnimatePresence>
-        {activeFolder && activeTheme && (
+        {activeFolder && (
           <motion.div
             key="overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
-            onClick={closeFolder}
+            initial={{ opacity: 0, transform: "translateY(14px)" }}
+            animate={{ opacity: 1, transform: "translateY(0px)" }}
+            exit={{ opacity: 0, transform: "translateY(8px)", transition: { duration: 0.14 } }}
+            transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
             data-lenis-prevent
-            className="fixed inset-0 z-30 flex items-center justify-center bg-black/55 p-0 sm:p-4 md:p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeFolder.title}
+            style={{ "--v": TILE_COLORS[activeFolder.id] }}
+            className="pencere"
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.97, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.97, y: 10 }}
-              transition={{ duration: 0.18 }}
-              onClick={(e) => e.stopPropagation()}
-              style={{
-                background: activeTheme.bg,
-                borderColor: activeTheme.border,
-              }}
-              className="real-window relative flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden border text-white sm:h-[min(92dvh,900px)] sm:rounded-3xl"
-            >
-
-              <div
-                style={{ backgroundColor: activeTheme.headerBg }}
-                className="glass-text relative z-10 flex shrink-0 items-center justify-between gap-2 border-b border-white/20 px-3 py-3 sm:px-5 sm:py-3.5"
-              >
-                <button
-                  onClick={closeFolder}
-                  className="flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-white/20 cursor-pointer"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                  <span>Masaüstü</span>
+              <header className="pc-ust">
+                <button type="button" onClick={closeFolder} className="pc-geri">
+                  <ArrowLeft />
+                  Masaüstü
                 </button>
-
-                <div className="flex items-center gap-2.5">
-                  <activeFolder.icon className="h-5 w-5" style={{ color: activeFolder.id === "mesaj" ? "#f1e2bd" : activeTheme.accent }} />
-                  <h2 className="text-sm font-bold tracking-wide sm:text-lg">
-                    {activeFolder.title}
-                  </h2>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    onClick={closeFolder}
-                    className="h-3.5 w-3.5 rounded-full bg-rose-500 hover:bg-rose-400 cursor-pointer"
-                    title="Kapat"
-                  />
-                  <span className="h-3.5 w-3.5 rounded-full bg-amber-400/85" />
-                  <span className="h-3.5 w-3.5 rounded-full bg-emerald-400/85" />
-                </div>
-              </div>
-
-              {activeFolder.tabs.length > 1 && (
-                <div className="glass-text relative z-10 flex gap-2 overflow-x-auto border-b border-white/15 bg-black/25 px-5 py-2.5">
-                  {activeFolder.tabs.map((tab, idx) => (
+                <h2>{activeFolder.title}</h2>
+                <nav aria-label="Sekmeler">
+                  {FOLDERS.map((f) => (
                     <button
-                      key={tab}
-                      onClick={() => {
-                        playClickSound(soundFx);
-                        setActiveTab(idx);
-                      }}
-                      className={`rounded-xl px-4 py-1.5 text-sm font-medium whitespace-nowrap transition cursor-pointer ${
-                        activeTab === idx
-                          ? "border border-white/40 bg-white/15 text-white"
-                          : "text-white/80 hover:text-white"
-                      }`}
+                      key={f.id}
+                      type="button"
+                      aria-current={f.id === activeFolder.id ? "page" : undefined}
+                      style={{ "--v": TILE_COLORS[f.id] }}
+                      onClick={() => f.id !== activeFolder.id && openFolder(f)}
                     >
-                      {tab}
+                      {f.title}
                     </button>
                   ))}
-                </div>
-              )}
+                </nav>
+                <button type="button" onClick={closeFolder} className="pc-kapat" title="Kapat" aria-label="Kapat">
+                  <X />
+                </button>
+              </header>
 
-              <div
-                ref={modalScrollRef}
-                className="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-6 md:p-8"
-              >
-                <div ref={modalContentRef} className="h-full">
+              <div ref={modalScrollRef} className="pc-govde overflow-y-auto">
+                <div ref={modalContentRef} key={activeFolder.id} className="pc-icerik">
                   {renderFolderContent()}
                 </div>
               </div>
-
-              <div
-                style={{ backgroundColor: activeTheme.headerBg }}
-                className="relative z-10 sm:hidden flex justify-center border-t border-white/15 py-3"
-              >
-                <button
-                  onClick={closeFolder}
-                  className="h-1.5 w-32 rounded-full bg-white/60 active:bg-white"
-                />
-              </div>
-            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

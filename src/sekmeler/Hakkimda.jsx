@@ -1,5 +1,6 @@
 import React from "react";
 import { STOPS } from "../components/World";
+import Dokuma from "../sahne/Dokuma";
 
 const METIN = {
   agri: "Memleketim. Aslen buralıyım.",
@@ -17,7 +18,7 @@ const Hakkimda = ({ onOpen }) => (
     <ol className="hk-yol">
       {STOPS.map(({ id, name, alt }) => (
         <li key={id}>
-          <div className="hk-resim"><img src={`/yol/${id}-m.webp`} alt={alt} width="1500" height="1000" loading="lazy" decoding="async" /></div>
+          <Dokuma className="hk-resim" src={`/yol/${id}-m.webp`} alt={alt} metin={`${name} ${METIN[id]}`} width="1500" height="1000" />
           <div>
             <h4>{name}</h4>
             <p>{METIN[id]}</p>

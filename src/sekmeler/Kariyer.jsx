@@ -51,11 +51,15 @@ const YETKINLIK = [
 const Kariyer = (iletisim) => (
   <div className="sekme sk-kariyer">
     <Pano />
+    <div className="kr-duzen">
+    <div className="kr-ozet">
     <h3 className="sk-baslik">Otomasyon Teknikeri</h3>
     <p className="sk-giris">
       PLC, SCADA ve motor sürücüleriyle çalışıyorum. Sahadaki sensörden operatörün baktığı ekrana kadar sistemin bütünüyle ilgileniyorum.
     </p>
     <Iletisim {...iletisim} linkedin />
+    </div>
+    <div>
 
     <h4 className="sk-ara">Deneyim ve eğitim</h4>
     <ol className="kr-gecmis">
@@ -83,6 +87,8 @@ const Kariyer = (iletisim) => (
     <p className="sk-giris">
       Şu an tarım teknolojileri tarafındayım ama kullandığım PLC, sürücü ve haberleşme bilgisi üretim hattında, makinede ya da proseste de aynı.
     </p>
+    </div>
+    </div>
   </div>
 );
 

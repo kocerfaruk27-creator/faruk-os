@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FILMLER } from "../data/filmler";
+import Dokuma from "../sahne/Dokuma";
 
 const KEY = "farukos-liked-movies";
 const FILTERS = {
@@ -62,7 +63,7 @@ const FilmDetay = ({ list, index, setIndex, liked, toggle, onClose }) => {
       >
         <button type="button" className="film-geri" onClick={onClose}>Tüm filmler</button>
         <div className="film-perde" key={film.image}>
-          <img src={film.image} alt="" />
+          <Dokuma src={film.image} metin={`${ad} ${film.yorum}`} />
         </div>
         <svg className="film-koltuk" viewBox="0 0 400 34" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
           {Array.from({ length: 13 }, (_, i) => <path key={i} d={`M${i * 32 - 6} 34V14Q${i * 32 - 6} 5 ${i * 32 + 3} 5H${i * 32 + 13}Q${i * 32 + 22} 5 ${i * 32 + 22} 14V34Z`} />)}

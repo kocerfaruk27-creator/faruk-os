@@ -80,9 +80,12 @@ const ayar = (gl, suz, sar, min = suz) => {
 };
 
 export const resim = async (gl, src) => {
-  const im = new Image();
-  im.src = src;
-  await im.decode();
+  let im = src;
+  if (typeof src === "string") {
+    im = new Image();
+    im.src = src;
+    await im.decode();
+  }
   const doku = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, doku);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);

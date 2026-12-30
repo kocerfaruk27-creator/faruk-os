@@ -8,6 +8,7 @@ const Diziler = () => {
 
   return (
     <div className="sekme sk-dizi">
+      <div className="tv-duzen">
       <div className="tv">
         <div className="tv-ekran">
           <img key={d.image} src={d.image} alt="" />
@@ -23,6 +24,7 @@ const Diziler = () => {
         <h3 className="sk-baslik">{d.title}</h3>
         <p className="sk-giris">{d.note}</p>
         {d.quote && <blockquote>“{d.quote}”</blockquote>}
+      </div>
       </div>
       <h4 className="sk-ara">Kanallar</h4>
       <ol className="tv-kanallar">
