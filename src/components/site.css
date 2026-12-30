@@ -364,6 +364,7 @@ html.kilit { overflow: hidden; }
 /* ---------- Filmler ---------- */
 .filmler { max-width: 1240px; margin: 0 auto; padding-bottom: 3rem; }
 .film-ust { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5rem; font-size: 1rem; }
+.film-link { display: flex; flex-wrap: wrap; gap: 0 1.4rem; }
 .film-ust a { min-height: 44px; display: inline-flex; align-items: center; color: var(--v, #9db1f5); font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
 .film-filtre { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 4px -4px 16px; padding: 0 4px; }
 .film-filtre::-webkit-scrollbar { display: none; }

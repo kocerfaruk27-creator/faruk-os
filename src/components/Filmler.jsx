@@ -112,7 +112,10 @@ const Filmler = () => {
     <div className="filmler">
       <div className="film-ust">
         <p>Bir filme dokun, neden sevdiğimi yazdım.</p>
-        <a href="https://boxd.it/nouvT" target="_blank" rel="noreferrer">Letterboxd profilim</a>
+        <p className="film-link">
+          <a href="https://boxd.it/nouvT" target="_blank" rel="noreferrer">Letterboxd profilim</a>
+          <a href="https://www.tiktok.com/@farukmovies" target="_blank" rel="noreferrer">TikTok film videolarım</a>
+        </p>
       </div>
       <div className="film-filtre" role="group" aria-label="Filmleri süz">
         {Object.keys(FILTERS).map((f) => (

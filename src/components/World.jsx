@@ -295,6 +295,8 @@ const World = ({ onOpen, onVideo, tracks, currentTrack, onSelectTrack }) => {
           <button type="button" className="btn-cream" onClick={() => onOpen("mesaj")}>Anonim not yaz</button>
           <a href="mailto:kocerfaruk27@gmail.com">E-posta</a>
           <a href="https://www.linkedin.com/in/farukkocer/" target="_blank" rel="noreferrer">LinkedIn</a>
+          <a href="https://www.instagram.com/farukkcr.0/" target="_blank" rel="me noreferrer">Instagram</a>
+          <a href="https://www.tiktok.com/@farukmovies" target="_blank" rel="me noreferrer">TikTok</a>
         </div>
         <div className="garden" aria-hidden="true">
           <TersLale /><TersLale /><TersLale /><TersLale /><TersLale />
