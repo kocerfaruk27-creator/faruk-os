@@ -5,10 +5,9 @@ import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import IntroFlower from "./components/IntroFlower";
-import { RecordConsole } from "./components/Turntable";
+import PlakOda from "./sahne/PlakOda";
 import World from "./components/World";
 import TanitimVideo from "./components/TanitimVideo";
-import ProjeTanitim from "./components/ProjeTanitim";
 import Filmler from "./components/Filmler";
 import Kariyer from "./sekmeler/Kariyer";
 import Projeler from "./sekmeler/Projeler";
@@ -20,7 +19,6 @@ import Kelime from "./sekmeler/Kelime";
 import { MUZIK } from "./data/muzik";
 import { DIZILER } from "./data/diziler";
 import usePhone from "./components/usePhone";
-import { PROJECTS } from "./data/projects";
 import { FILMLER } from "./data/filmler";
 import "./components/site.css";
 import {
@@ -32,8 +30,6 @@ import {
   MessageSquare,
   DraftingCompass,
   ArrowLeft,
-  Wifi,
-  Battery,
   Volume2,
   VolumeX,
   Snowflake,
@@ -320,7 +316,8 @@ const FORTUNE_MESSAGES = [
 ];
 
 // Pikap ve şans kurabiyesi
-const MusicAndFortuneDeck = ({ soundFx, availableCount, ...player }) => {
+// İlk ekran: ortası açılan plak, çalan şarkı ve şans kurabiyesi
+const Karsilama = ({ soundFx, track, playing, onToggle, onNext, onPrev, getProgress, etkin, onProjects }) => {
   const [fortuneIndex, setFortuneIndex] = useState(-1);
 
   const openFortune = () => {
@@ -331,23 +328,33 @@ const MusicAndFortuneDeck = ({ soundFx, availableCount, ...player }) => {
   };
 
   return (
-    <div id="tour-tree-card">
-      <RecordConsole {...player} countText={`arşivde ${availableCount} parça`}>
-        {fortuneIndex >= 0 && (
-          <motion.p
-            key={fortuneIndex}
-            className="fortune"
-            initial={{ opacity: 0, y: -8, rotate: -1.5 }}
-            animate={{ opacity: 1, y: 0, rotate: 0 }}
-            aria-live="polite"
-          >
-            {FORTUNE_MESSAGES[fortuneIndex]}
-          </motion.p>
-        )}
-        <button type="button" className="fortune-btn" onClick={openFortune}>
-          {fortuneIndex >= 0 ? "Bir kurabiye daha kır" : "Şans kurabiyesi kır"}
-        </button>
-      </RecordConsole>
+    <div id="tour-tree-card" className="oda">
+      <PlakOda track={track} playing={playing} onToggle={onToggle} getProgress={getProgress} etkin={etkin} />
+      <div className="oda-yazi">
+        <h1>Faruk Köçer</h1>
+        <button type="button" className="btn-cream" onClick={onProjects}>Projeleri gez</button>
+      </div>
+      <div className="oda-calar">
+        <div className="oda-sarki">
+          <h2>{track.title}</h2>
+          <p>{track.artist}</p>
+        </div>
+        <div className="oda-tuslar">
+          <button type="button" onClick={onPrev} aria-label="Önceki şarkı">
+            <svg viewBox="0 0 24 24"><path d="M6 5h2.500v14H6zM19 5v14L9.500 12z" /></svg>
+          </button>
+          <button type="button" onClick={onToggle} className="oda-cal" aria-label={playing ? "Durdur" : "Çal"}>
+            <svg viewBox="0 0 24 24">{playing ? <path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z" /> : <path d="M8 4.500v15L20 12z" />}</svg>
+          </button>
+          <button type="button" onClick={onNext} aria-label="Sonraki şarkı">
+            <svg viewBox="0 0 24 24"><path d="M15.500 5H18v14h-2.500zM5 5l9.500 7L5 19z" /></svg>
+          </button>
+          <button type="button" className="oda-kurabiye" onClick={openFortune}>
+            {fortuneIndex >= 0 ? "Bir kurabiye daha kır" : "Şans kurabiyesi kır"}
+          </button>
+        </div>
+        {fortuneIndex >= 0 && <p key={fortuneIndex} className="oda-fal" aria-live="polite">{FORTUNE_MESSAGES[fortuneIndex]}</p>}
+      </div>
     </div>
   );
 };
@@ -442,7 +449,6 @@ export default function App() {
 
   const [gravityMode, setGravityMode] = useState(false);
   const [initialPhysicsRects, setInitialPhysicsRects] = useState([]);
-  const folderCardRefs = useRef([]);
 
   const [spotlightOpen, setSpotlightOpen] = useState(false);
   const [spotlightQuery, setSpotlightQuery] = useState("");
@@ -544,24 +550,6 @@ export default function App() {
   }, [currentTrack]);
 
   useEffect(() => {
-    if (entered && !zenMode && !gravityMode) {
-      gsap.fromTo(
-        ".desktop-folder-card",
-        { y: 22, opacity: 0, scale: 0.97 },
-        {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          duration: 0.5,
-          stagger: 0.04,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        }
-      );
-    }
-  }, [entered, zenMode, gravityMode]);
-
-  useEffect(() => {
     if (!activeFolder || activeFolder.id === "terminal") return;
     if (!modalScrollRef.current || !modalContentRef.current) return;
 
@@ -618,9 +606,7 @@ export default function App() {
     else el.scrollIntoView({ behavior: "smooth" });
   };
 
-  // Telefonda önce proje tanıtımı oynar, sonra "Aşağı kaydır" çıkar
   const phone = usePhone();
-  const [adDone, setAdDone] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
   useEffect(() => {
@@ -833,16 +819,15 @@ export default function App() {
 
     requestAnimationFrame(() => {
       const rects = DESKTOP_ITEMS.map((_, i) => {
-        const el = folderCardRefs.current[i];
-        if (el) {
-          const r = el.getBoundingClientRect();
-          return { left: r.left, top: r.top, width: Math.min(r.width || 125, 170), height: Math.min(r.height || 125, 130) };
-        }
+        // Kartlar yukarıdan, ekrana sığacak kadar sütunla dökülsün
+        const boy = window.innerWidth < 761 ? 100 : 125;
+        const sutun = Math.max(3, Math.min(5, Math.floor(window.innerWidth / (boy + 15))));
+        const ara = window.innerWidth / sutun;
         return {
-          left: 60 + (i % 5) * 140,
-          top: 250 + Math.floor(i / 5) * 140,
-          width: 125,
-          height: 125,
+          left: ara * (i % sutun) + (ara - boy) / 2,
+          top: 80 + Math.floor(i / sutun) * (boy + 12),
+          width: boy,
+          height: boy,
         };
       });
       setInitialPhysicsRects(rects);
@@ -1308,7 +1293,7 @@ export default function App() {
         aria-hidden="true"
       />
 
-      {entered && <SnowfallCanvas boostSnow={boostSnow} />}
+      {entered && (!phone || boostSnow) && <SnowfallCanvas boostSnow={boostSnow} />}
 
       {gravityMode && (
         <Suspense fallback={null}>
@@ -1324,9 +1309,9 @@ export default function App() {
         </Suspense>
       )}
 
-      <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-2 bg-[#14120e]/85 px-3 py-1.5 text-sm font-medium text-[#efe3c6] sm:px-6">
+      <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-2 ust-cubuk px-3 text-sm font-medium text-[#efe3c6] sm:px-6">
         <div className="flex items-center gap-2">
-          <span className="tracking-wide font-semibold">Faruk OS</span>
+          <span className="font-semibold">Faruk OS</span>
         </div>
 
         <div id="tour-island" className="relative">
@@ -1335,7 +1320,7 @@ export default function App() {
               playClickSound(soundFx);
               setIslandOpen((v) => !v);
             }}
-            className="flex items-center gap-2.5 rounded-full border border-white/45 bg-black/25 px-3.5 py-1 text-[11px] font-medium text-white shadow-lg transition hover:border-white/75 hover:bg-black/40 cursor-pointer"
+            className="flex items-center gap-2.5 ust-tus cursor-pointer"
           >
             <span className="hidden md:inline text-white">{formattedDate}</span>
             <span className="md:hidden text-white">{formattedTime}</span>
@@ -1475,7 +1460,7 @@ export default function App() {
           </AnimatePresence>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2.5">
+        <div className="flex items-center sm:gap-1">
           <button
             id="tour-spotlight"
             onClick={() => {
@@ -1484,9 +1469,9 @@ export default function App() {
               setSpotlightQuery("");
             }}
             title="Hızlı Arama (Ctrl + K)"
-            className="flex items-center gap-1.5 rounded-lg border border-white/35 bg-black/20 px-2.5 py-1 text-[11px] text-white transition hover:bg-black/35 cursor-pointer"
+            className="flex items-center gap-1.5 ust-tus text-white transition hover:bg-black/35 cursor-pointer"
           >
-            <Search className="h-3.5 w-3.5 text-sky-300" />
+            <Search className="h-3.5 w-3.5 " />
             <span className="hidden lg:inline">Ara</span>
             <kbd className="hidden xl:inline-flex items-center gap-0.5 rounded border border-white/30 bg-black/25 px-1 text-[9px] text-white/90">
               <Command className="h-2.5 w-2.5" />K
@@ -1499,7 +1484,7 @@ export default function App() {
               setThemeMode((v) => (v === "day" ? "night" : "day"));
             }}
             title={isDay ? "Koyu Cam Tonu" : "Açık Cam Tonu"}
-            className="flex items-center gap-1 rounded-lg border border-white/35 bg-black/20 px-2.5 py-1 text-[11px] text-amber-200 transition hover:bg-black/35 cursor-pointer"
+            className="flex items-center gap-1.5 ust-tus transition hover:bg-black/35 cursor-pointer"
           >
             {isDay ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             <span className="hidden md:inline">{isDay ? "Gündüz Cam" : "Gece Cam"}</span>
@@ -1508,7 +1493,7 @@ export default function App() {
           <button
             onClick={toggleMusic}
             title={musicPlaying ? `Çalıyor: ${currentTrack.title} (Durdur)` : `Çal: ${currentTrack.title}`}
-            className="flex items-center gap-1 rounded-lg border border-white/35 bg-black/20 px-2.5 py-1 text-[11px] text-amber-200 transition hover:bg-black/35 cursor-pointer"
+            className="flex items-center gap-1.5 ust-tus transition hover:bg-black/35 cursor-pointer"
           >
             {musicPlaying ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
             <span className="hidden sm:inline max-w-[125px] truncate">
@@ -1520,14 +1505,12 @@ export default function App() {
             <button
               onClick={switchToNextTrack}
               title="Sonraki Şarkıya Geç"
-              className="flex items-center justify-center rounded-lg border border-white/35 bg-black/20 p-1.5 text-amber-200 transition hover:bg-black/35 cursor-pointer"
+              className="flex items-center justify-center ust-tus transition hover:bg-black/35 cursor-pointer"
             >
               <SkipForward className="h-3.5 w-3.5" />
             </button>
           )}
 
-          <Wifi className="hidden sm:block w-3.5 h-3.5" />
-          <Battery className="hidden sm:block w-4 h-4" />
           <span className="hidden md:inline font-semibold text-white">{formattedTime}</span>
         </div>
       </header>
@@ -1589,80 +1572,20 @@ export default function App() {
       </AnimatePresence>
 
       <main
-        className={`relative z-10 mx-auto flex min-h-[100svh] max-w-[1400px] flex-col justify-center gap-4 px-3 pt-16 pb-24 transition-opacity duration-200 sm:px-6 ${
-          activeFolder ? "pointer-events-none opacity-0" : "opacity-100"
-        } ${isDay ? "is-day" : ""}`}
+        className={`desk ${activeFolder ? "is-arkada" : ""} ${isDay ? "is-day" : ""} ${gravityMode ? "invisible" : ""}`}
       >
         {!zenMode && (
-          <div className="desk-top">
-            <MusicAndFortuneDeck
-              soundFx={soundFx}
-              track={currentTrack}
-              playing={musicPlaying}
-              onToggle={toggleMusic}
-              onNext={switchToNextTrack}
-              onPrev={switchToPrevTrack}
-              getProgress={getProgress}
-              availableCount={availableTracks.length}
-            />
-
-            {phone ? (
-              <ProjeTanitim
-                active={entered}
-                hidden={gravityMode}
-                onDone={() => setAdDone(true)}
-                onOpen={() => scrollToProjects(0)}
-                sectionRef={(el) => {
-                  folderCardRefs.current[1] = el;
-                }}
-              />
-            ) : (
-            <section
-              ref={(el) => {
-                folderCardRefs.current[1] = el;
-              }}
-              className={`desk-projects ${gravityMode ? "invisible" : ""}`}
-            >
-              <h2>Projelerim</h2>
-              <ul>
-                {PROJECTS.map((proj, i) => (
-                  <li key={proj.id}>
-                    <button type="button" onClick={() => scrollToProjects(i)}>
-                      {proj.title}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <button type="button" className="btn-cream" onClick={() => scrollToProjects(0)}>
-                Projeleri gez
-              </button>
-            </section>
-            )}
-          </div>
-        )}
-
-        {!zenMode && (
-          <div id="tour-folders" className={`desk-tiles ${gravityMode ? "invisible" : ""}`}>
-            {DESKTOP_ITEMS.map((item, idx) => {
-              if (item.id === "projelerim") return null;
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  ref={(el) => {
-                    folderCardRefs.current[idx] = el;
-                  }}
-                  onClick={() => handleDesktopItemClick(item)}
-                  className="desktop-folder-card tile"
-                  style={{ "--c": TILE_COLORS[item.id] }}
-                >
-                  <Icon />
-                  <b>{item.title}</b>
-                </button>
-              );
-            })}
-          </div>
+          <Karsilama
+            soundFx={soundFx}
+            track={currentTrack}
+            playing={musicPlaying}
+            onToggle={toggleMusic}
+            onNext={switchToNextTrack}
+            onPrev={switchToPrevTrack}
+            getProgress={getProgress}
+            etkin={entered && !activeFolder && !videoProje && !gravityMode}
+            onProjects={() => scrollToProjects(0)}
+          />
         )}
       </main>
 
@@ -1679,7 +1602,7 @@ export default function App() {
       {entered && !activeFolder && !gravityMode && !spotlightOpen && (
         <button
           type="button"
-          className={`scroll-hint ${scrolledOnce || !adDone ? "is-gone" : ""}`}
+          className={`scroll-hint ${scrolledOnce ? "is-gone" : ""}`}
           onClick={() => window.scrollBy({ top: window.innerHeight * 0.8, behavior: "smooth" })}
         >
           Aşağı kaydır
@@ -1690,7 +1613,7 @@ export default function App() {
       )}
 
       {phone && entered && !activeFolder && !gravityMode && (
-        <nav className="dock dock-tel" aria-label="Ana menü">
+        <nav id="tour-folders" className="dock dock-tel" aria-label="Ana menü">
           {[
             ["projelerim", "Projeler", () => scrollToProjects(0)],
             ["muzikler", "Müzik"],
@@ -1747,18 +1670,18 @@ export default function App() {
       )}
 
       {!phone && entered && !activeFolder && !gravityMode && (
-        <nav className="dock" aria-label="Uygulamalar">
+        <nav id="tour-folders" className="dock" aria-label="Uygulamalar">
           {DESKTOP_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
               <button
                 key={`dock-${item.id}`}
                 type="button"
+                style={{ "--c": TILE_COLORS[item.id] }}
                 onClick={() => handleDesktopItemClick(item)}
-                title={item.title}
-                aria-label={item.title}
               >
                 <Icon />
+                <b>{item.title}</b>
               </button>
             );
           })}
